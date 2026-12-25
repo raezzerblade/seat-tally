@@ -376,6 +376,45 @@ td.big{font:800 22px/1.2 var(--big);height:46px}
 .ver{margin:auto 12px 0 14px;padding-top:14px;font-size:13px;opacity:.75}
 .plan{margin-top:-4px}
 @media (max-height:500px) and (orientation:landscape){.cmenu{min-height:26px!important;font-size:13px;padding:0 4px!important}.allbtn{height:26px;font-size:15px}.allbtn span{padding:2px 6px}}
+
+/* seats page: table handles, swap feedback, row and column removal, student data */
+.seatgrid.main .cell{height:62px}
+.chip{position:relative;transition:transform .14s,box-shadow .14s,opacity .14s}
+.seatgrid.main .chip{padding-top:15px}
+.chip .cn{pointer-events:none}
+.chip .lead{position:absolute;top:2px;right:3px;background:var(--pencil);border-radius:4px;padding:1px 4px;font-size:16px;line-height:1.1;pointer-events:none}
+.tray .chip .lead{position:static;margin-left:6px}
+.chip.plain,.temp .chip.plain{background:#edf2f7}
+.ttag{position:absolute;top:-6px;left:-4px;z-index:3;touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab;display:flex;align-items:center;gap:6px;height:25px;border:0;border-radius:7px;background:var(--ink);color:#fff;font:800 18px/1 var(--big);padding:0 9px 0 7px;transition:transform .14s,background .14s}
+.ttag::after{content:"";position:absolute;inset:-8px -8px -5px}
+.ttag i{width:8px;height:13px;background:radial-gradient(circle,#ffffffb8 1.3px,transparent 1.6px) 0 0/4px 4.4px}
+.ttag.sel{background:var(--pencil);color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.cell.tglow{border:2px solid #7f8b9d;background:#d3dae3}
+.lifting .chip,.chip.lifting{opacity:.35}
+.cell.swapok,.tray.swapok{border:2px solid #1b7a48;background:#d2f0de;box-shadow:0 0 0 3px #1b7a48;animation:okpulse .8s ease-in-out infinite alternate;z-index:2}
+.cell.swapok .chip{transform:scale(.93)}
+@keyframes okpulse{to{box-shadow:0 0 0 6px #1b7a4855}}
+.chip.ghost{position:fixed;transition:none}
+.ghost.seat{transform:translate(-50%,-150%) rotate(-2deg);width:auto;min-width:110px;height:auto;padding:6px 14px;font-size:18px;background:#fff;box-shadow:0 0 0 3px #8b95a7,0 8px 20px #17264a55;text-align:center}
+.ghost.seat em{display:block;font:600 14px/1.25 "Avenir Next",Avenir,system-ui,sans-serif;color:var(--soft);white-space:nowrap}
+.ghost.seat.ok{box-shadow:0 0 0 3px #1b7a48,0 8px 20px #17264a55}
+.ghost.seat.ok em{color:#14643a}
+.cut{border:0;background:none;color:var(--soft);font:600 30px/1 "Avenir Next",Avenir,system-ui,sans-serif;min-height:34px;border-radius:5px;padding:0;transition:background .12s,color .12s}
+.cut:disabled{opacity:.3}
+.cell.doomed{background:#f8d6d3;border-color:var(--bad)}
+.cell.doomed .chip{opacity:.5}
+.gridfront{margin:0 36px 12px 0}
+.datarow{gap:6px 16px}
+.key{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:15px}
+.key i{width:18px;height:18px;border-radius:4px;border:1px solid #17264a55}
+@media (hover:hover) and (pointer:fine){
+  .chip[data-id]:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 0 0 3px #7f8b9d,0 5px 12px #17264a44}
+  .cell:hover{z-index:2}
+  .ttag:hover{transform:scale(1.14)}
+  .cut:hover:not(:disabled){background:var(--bad);color:#fff}
+  .picking .cell:hover,.tpicking .cell:has(.ttag:hover){border:2px solid #1b7a48;background:#d2f0de;box-shadow:0 0 0 3px #1b7a48}
+  .picking .chip[data-id]:not(.sel):hover{box-shadow:0 0 0 3px #1b7a48,0 5px 12px #17264a44}
+}
 </style>
 </head>
 <body>
@@ -465,7 +504,7 @@ const starter=()=>[
   {id:"good",name:"Good behavior",color:"#1b7a48",types:[T("g-help","Helping"),T("g-greet","Greeting"),T("g-clean","Cleaning up"),T("g-lead","Leading")]},
   {id:"bad",name:"Bad behavior",color:"#c0362c",types:[T("b-sleep","Sleeping"),T("b-phones","Headphones"),T("b-device","Device"),T("b-off","Off task")]}];
 let D={v:2,fit:7,layouts:[],classes:[],tomb:{},cats:starter(),roles:starterRoles(),traits:starterTraits(),seen:{}};
-let U={cls:null,view:"chart",tab:"students",cat:"part",last:{},pick:{},pickMode:"remaining",sort:"last",period:"unit",scope:"unit",by:"students",order:"most",absent:{},lastBackup:0,confirmUndo:true,tap:"double",showPts:true,nameStyle:"initial",named:2,closed:false,showNotes:false,hideNames:false,mix:{layout:"utables",size:"count",groups:7,frontN:4,desks:0,order:"last",traits:{high:true,low:true,talk:true},front:true,lowFirst:false,apart:true,near:"next",mixup:true,mode:"mixed",by:"marks",cat:"part",span:""}};
+let U={cls:null,view:"chart",tab:"students",cat:"part",last:{},pick:{},pickMode:"remaining",sort:"last",period:"unit",scope:"unit",by:"students",order:"most",absent:{},lastBackup:0,confirmUndo:true,tap:"double",showPts:true,nameStyle:"initial",named:2,closed:false,showNotes:false,seatData:false,hideNames:false,mix:{layout:"utables",size:"count",groups:7,frontN:4,desks:0,order:"last",traits:{high:true,low:true,talk:true},front:true,lowFirst:false,apart:true,near:"next",mixup:true,mode:"mixed",by:"marks",cat:"part",span:""}};
 const MIX={...U.mix};
 let E=new Map(),undoS=[],redoS=[],sel=null,picked=null,drawer=false,subj=null;
 /* version 1 kept good and bad behavior together, with minus points for bad */
@@ -735,13 +774,14 @@ const done=(t="Done")=>h("button",{class:"btn main",onclick:closeDlg},t);
 function ask(title,text,yes,fn){openDlg(title,h("p",{},text),h("div",{class:"row"},h("button",{class:"btn main",onclick:()=>{closeDlg();fn()}},yes),h("button",{class:"btn",onclick:closeDlg},"Cancel")))}
 
 /* ---------- frame ---------- */
-const VERSION=8;
+const VERSION=9;
 const VIEWS=[["chart","Chart"],["list","List"],["trends","Trends"],["seats","Seats"],["setup","Setup"]];
 const docked=()=>matchMedia("(min-width:1000px) and (min-height:501px)").matches;
 const panel=(title,color,...kids)=>h("section",{class:"panel",style:"--p:var(--"+color+")"},h("h2",{},title),h("div",{class:"body"},...kids));
 const seg=(list,cur,fn)=>h("div",{class:"seg"},list.map(([v,t])=>h("button",{"aria-pressed":String(v===cur),onclick:()=>fn(v)},t)));
 const catTabs=fn=>h("div",{class:"cats"},cats().map(x=>h("button",{style:kvar(x),"aria-pressed":String(x.id===cat().id),onclick:()=>fn(x)},x.name)));
 function go(v,notes){
+  if(v==="seats")U.seatData=false;seatSel=null;tableSel=0;
   if(v==="list")U.showNotes=!!notes; // seating notes start hidden on every visit
   const a=VIEWS.findIndex(x=>x[0]===U.view),b=VIEWS.findIndex(x=>x[0]===v);U.view=v;saveU();render();
   arm=null;$("main").scrollTop=0;slide(Math.sign(b-a)*28,0);
@@ -777,9 +817,9 @@ function render(){
   if(navAt&&navAt.x!==on.offsetLeft)move(ind,[{left:navAt.x+"px",width:navAt.w+"px"},{left:on.offsetLeft+"px",width:on.offsetWidth+"px"}],{duration:220,easing:"ease-out"});
   navAt={x:on.offsetLeft,w:on.offsetWidth}}else{ind.style.display="none";navAt=null}
   armedAt=0;clearTimeout(armT);syncUndo();
-  const m=$("main"),y=m.scrollTop;
+  const m=$("main"),y=m.scrollTop,was=U.view==="seats"?chipSpots():{};
   const v=!c&&U.view!=="setup"?h("div",{class:"page"},welcome()):({chart:chartView,list:listView,trends:trendsView,seats:seatsView,setup:setupView})[U.view]();
-  m.replaceChildren(...[!saving&&h("div",{class:"warn"},"Changes are not being saved here. Install the app on your device to keep data."),v].filter(Boolean));m.scrollTop=y;
+  m.replaceChildren(...[!saving&&h("div",{class:"warn"},"Changes are not being saved here. Install the app on your device to keep data."),v].filter(Boolean));m.scrollTop=y;if(U.view==="seats")glide(was);
   renderStrip();
 }
 function welcome(){return panel("Set up your first period","lemon",
@@ -965,7 +1005,7 @@ function unitBars(us,vals,scope,pick){
 function mini(v,on){const mx=Math.max(1,...v);return S("svg",{viewBox:`0 0 ${v.length*13} 28`,width:v.length*13,height:28,"aria-hidden":"true"},...v.map((x,i)=>S("rect",{x:i*13,y:28-Math.max(2,x/mx*28),width:10,height:Math.max(2,x/mx*28),rx:1.5,fill:"var(--cat)",opacity:on<0||on===i?1:.35})))}
 
 /* ---------- seats ---------- */
-let seatSel=null,drag=null,moved=null;
+let seatSel=null,tableSel=0,drag=null,moved=null,dropAt=null;
 function place(id,to){
   const c=cls(),s=c.students.find(x=>x.id===id);if(!s)return;
   change(to?"Moved "+full(s):"Unseated "+full(s),()=>{
@@ -982,7 +1022,8 @@ function place(id,to){
 }
 /* One drag at a time (a seat or a role), followed on the whole window. The
    floating label is removed however the drag ends, even if the page was redrawn.
-   d = {name, find(event) -> element under the finger, drop(element), tap()} */
+   d = {name, find(event) -> element under the finger, drop(element), tap()}
+   and, for seats: id, from() -> what is being lifted, check(element) -> {ok, text, els} */
 function startDrag(e,d){
   if(e.button||!e.isPrimary)return;endDrag();
   drag={...d,p:e.pointerId,x:e.clientX,y:e.clientY,g:null,over:null};
@@ -990,32 +1031,122 @@ function startDrag(e,d){
 function endDrag(){
   drag=null;
   document.querySelectorAll(".ghost").forEach(e=>e.remove());
-  document.querySelectorAll(".over").forEach(e=>e.classList.remove("over"));
+  document.querySelectorAll(".over,.swapok,.lifting").forEach(e=>e.classList.remove("over","swapok","lifting"));
 }
 const under=(v,css)=>document.elementFromPoint(v.clientX,v.clientY)?.closest(css);
+const studentAt=k=>roster().find(s=>s.r!=null&&s.r+","+s.c===k);
+function seatCheck(s,t){
+  if(!t)return{ok:false,text:"Drop on a seat",els:[]};
+  const k=t.dataset.cell;if(!k)return s.r==null?{ok:false,text:"Not seated yet",els:[]}:{ok:true,text:"Take out of seat",els:[t]};
+  const o=studentAt(k);if(o===s)return{ok:false,text:"Same seat",els:[]};
+  return{ok:true,text:o?"Swap with "+shortNames()[o.id]:"Move here",els:[t]};
+}
+/* private marks as colors, only while Show student data is on */
+const MARKS={high:"#86dba0",low:"#ff988f",talk:"#ffe04d",front:"#ffab52"};
+const markColors=s=>D.traits.filter(t=>MARKS[t.id]&&hasTrait(s,t.id)).map(t=>MARKS[t.id]);
+function stripes(l){return l.length<2?l[0]:`linear-gradient(90deg,${l.map((x,i)=>`${x} ${(i*100/l.length).toFixed(1)}% ${((i+1)*100/l.length).toFixed(1)}%`).join(",")})`}
 function chip(s,nm){
-  const b=h("button",{class:"chip"+(seatSel===s.id?" sel":""),"data-id":s.id},nm[s.id]);
-  b.addEventListener("pointerdown",e=>startDrag(e,{name:nm[s.id],find:v=>under(v,"[data-cell],.tray"),
+  const r=roleOf(cls(),s.id),m=U.seatData?markColors(s):[];
+  const b=h("button",{class:"chip"+(seatSel===s.id?" sel":"")+(U.seatData&&!m.length?" plain":""),"data-id":s.id,style:m.length?"background:"+stripes(m):null},h("span",{class:"cn"},nm[s.id]),r&&r.lead?h("span",{class:"lead",title:r.name},icon(r.icon)):null);
+  b.addEventListener("pointerdown",e=>{tableSel=0;startDrag(e,{id:s.id,name:nm[s.id],find:v=>under(v,"[data-cell],.tray"),from:()=>[b],check:t=>seatCheck(s,t),
     drop:t=>{seatSel=null;place(s.id,t.dataset.cell?t.dataset.cell.split(",").map(Number):null)},
     tap:()=>{
       if(seatSel&&seatSel!==s.id&&s.r!=null){const id=seatSel;seatSel=null;place(id,[s.r,s.c])}
       else{seatSel=seatSel===s.id?null:s.id;render()}
-    }}));
+    }})});
   b.addEventListener("dragstart",e=>e.preventDefault());
   return b;
+}
+
+/* ---------- swapping whole tables ----------
+   Students, roles and the group name move together. If one table is bigger, its
+   extra desk moves too: into a free desk or an open spot beside the other table. */
+const cellOf=s=>s.r+","+s.c,byPlace=(a,b)=>{const[r,k]=a.split(",").map(Number),[x,y]=b.split(",").map(Number);return r-x||k-y};
+const beside=k=>{const[r,q]=k.split(",").map(Number);return[[r-1,q],[r+1,q],[r,q-1],[r,q+1]].map(x=>x.join())};
+function swapPlan(c,na,nb){
+  const G=groups(c).many,A=G.find(g=>g.n===na),B=G.find(g=>g.n===nb);if(!A||!B||A===B)return null;
+  const [S,L]=A.list.length<=B.list.length?[A,B]:[B,A],order=g=>[...g.list].sort((a,b)=>byPlace(cellOf(a),cellOf(b))),small=order(S),large=order(L),need=large.length-small.length;
+  const sets={...c.sets},desks=new Set(seatKeys(c)),idS=sets[cellOf(small[0])];let spare=[...(c.spare||[])];
+  const to=small.map(cellOf),left=large.map(cellOf),off=[];
+  if(idS)for(const k of spare.filter(k=>sets[k]===idS).slice(0,need)){to.push(k);spare=spare.filter(x=>x!==k)}
+  for(let i=0;i<need;i++){ // which desk leaves the big table: the last one that doesn't cut it in two
+    const whole=k=>{const q=groups(fake(left.filter(x=>x!==k),{solo:c.solo,sets:c.sets}));return q.many.length+q.solo.length<=1},k=[...left].reverse().find(whole)||left[left.length-1];
+    left.splice(left.indexOf(k),1);off.push(k);
+  }
+  let hand=idS;
+  while(to.length<large.length){
+    const rs=to.map(k=>+k.split(",")[0]),ks=to.map(k=>+k.split(",")[1]);let best=null;
+    for(const k of new Set(to.flatMap(beside))){
+      const[r,q]=k.split(",").map(Number);if(r<0||q<0||r>=c.rows||q>=c.cols||desks.has(k)||to.includes(k))continue;
+      const touches=beside(k).some(x=>desks.has(x)&&!to.includes(x)),inside=r>=Math.min(...rs)&&r<=Math.max(...rs)&&q>=Math.min(...ks)&&q<=Math.max(...ks),v=(touches?10:0)+(inside?0:1);
+      if(!best||v<best.v)best={k,v,touches};
+    }
+    if(!best)break;to.push(best.k);if(best.touches&&!hand)hand="table "+uid();
+  }
+  if(hand)to.forEach(k=>sets[k]=hand);
+  const kept=(c.spare||[]).length-spare.length; // desks stay where they are when a free one was used; otherwise the desk itself moved
+  spare.push(...off.slice(0,kept));off.slice(kept).forEach(k=>delete sets[k]);
+  to.sort(byPlace);
+  const names={...c.names},nS=groupName(c,S),nL=groupName(c,L);[...small.map(cellOf),...large.map(cellOf)].forEach(k=>delete names[k]);if(nL)to.forEach(k=>names[k]=nL);if(nS)left.forEach(k=>names[k]=nS);
+  return{sets,spare,names,seats:[...large.map((s,i)=>[s.id,to[i]||null]),...small.map((s,i)=>[s.id,left[i]])],out:large.length-to.length};
+}
+function swapTables(na,nb){
+  const c=cls(),p=swapPlan(c,na,nb);if(!p)return;
+  change(`Swapped tables ${na} and ${nb}`+(p.out>0?`, ${plural(p.out,"student")} left without a seat`:""),()=>{
+    c.sets=p.sets;c.spare=p.spare;c.names=p.names;const by=Object.fromEntries(p.seats);
+    c.students.forEach(s=>{if(!(s.id in by))return;const k=by[s.id];[s.r,s.c]=k?k.split(",").map(Number):[null,null]})});
+}
+const tableCells=n=>{const gm=groupMap();return roster().filter(s=>gm[s.id]===n).map(s=>$(`.seatgrid [data-cell="${cellOf(s)}"]`)).filter(Boolean)};
+function tableTag(c,g){
+  const b=h("button",{class:"ttag"+(tableSel===g.n?" sel":""),"data-table":g.n,"aria-label":"Table "+g.n+(groupName(c,g)?", "+groupName(c,g):"")+". Drag to swap",title:"Drag to swap this whole table",
+    onpointerenter:e=>{if(e.pointerType==="mouse"&&!drag)tableCells(g.n).forEach(x=>x.classList.add("tglow"))},onpointerleave:()=>document.querySelectorAll(".tglow").forEach(x=>x.classList.remove("tglow"))},h("i"),String(g.n));
+  const check=t=>{
+    if(!t)return{ok:false,text:"Drop on another table",els:[]};const o=studentAt(t.dataset.cell),n=o&&groupMap(c)[o.id];
+    if(!n)return{ok:false,text:"Drop on another table",els:[]};if(n===g.n)return{ok:false,text:"Same table",els:[]};
+    const p=swapPlan(c,g.n,n);return{ok:true,n,text:"Swap with table "+n+(p.out>0?` (${p.out} won't fit)`:""),els:tableCells(n)};
+  };
+  b.addEventListener("pointerdown",e=>{e.stopPropagation();seatSel=null;startDrag(e,{name:"Table "+g.n,find:v=>under(v,"[data-cell]"),from:()=>tableCells(g.n),check,drop:t=>swapTables(g.n,check(t).n),
+    tap:()=>{if(tableSel&&tableSel!==g.n){const n=tableSel;tableSel=0;swapTables(n,g.n)}else{tableSel=tableSel===g.n?0:g.n;render()}}})});
+  b.addEventListener("click",e=>e.stopPropagation());b.addEventListener("dragstart",e=>e.preventDefault());
+  return b;
+}
+/* takes out one row or column; anyone sitting there goes back to Not seated */
+function dropLine(kind,i){
+  const c=cls(),ax=kind==="row"?0:1,size=kind==="row"?"rows":"cols";if(c[size]<2)return;
+  const n=roster(c).filter(s=>s.r!=null&&(ax?s.c:s.r)===i).length;
+  const fix=k=>{const p=k.split(",").map(Number);if(p[ax]===i)return null;if(p[ax]>i)p[ax]--;return p.join()},keys=o=>Object.fromEntries(Object.entries(o||{}).map(([k,v])=>[fix(k),v]).filter(x=>x[0]&&x[0]!=="null"));
+  seatSel=null;tableSel=0;
+  change(`Removed ${kind} ${i+1}`+(n?`, ${plural(n,"student")} to seat again`:""),()=>{
+    c.students.forEach(s=>{if(s.r==null)return;const v=ax?s.c:s.r;if(v===i)s.r=s.c=null;else if(v>i){if(ax)s.c--;else s.r--}});
+    c.sets=keys(c.sets);c.names=keys(c.names);c.spare=(c.spare||[]).map(fix).filter(Boolean);c[size]--;
+  });
+}
+/* after any change to the seats, names glide from where they were */
+const chipSpots=()=>{const o={};document.querySelectorAll("main .chip[data-id]").forEach(e=>{const r=e.getBoundingClientRect();o[e.dataset.id]={x:r.left+r.width/2,y:r.top+r.height/2}});return o};
+function glide(was){
+  const at=dropAt;dropAt=null;if(still()||!Object.keys(was).length)return;const go=[];
+  document.querySelectorAll("main .chip[data-id]").forEach(e=>{const id=e.dataset.id,o=was[id];if(!o)return;const r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;if(Math.hypot(o.x-x,o.y-y)<4)return;
+    const f=at&&at.id===id?at:o;go.push([e,f.x-x,f.y-y])});
+  const few=go.length<=14;
+  go.forEach(([e,dx,dy])=>{const p=e.parentElement;p.style.zIndex=5;
+    const a=move(e,[{transform:`translate(${dx}px,${dy}px) scale(1.06)`,boxShadow:"0 6px 16px #17264a66"},{transform:"none",boxShadow:"0 0 0 #17264a00"}],{duration:few?380:520,easing:"cubic-bezier(.2,.8,.3,1)"});
+    if(a)a.onfinish=()=>{p.style.zIndex="";if(few)move(e,[{boxShadow:"0 0 0 4px #1b7a48"},{boxShadow:"0 0 0 4px #1b7a4800"}],{duration:700})}});
 }
 addEventListener("pointermove",v=>{
   const d=drag;if(!d||v.pointerId!==d.p)return;
   if(v.pointerType==="mouse"&&!v.buttons){endDrag();return} // released where the app could not see it
-  if(!d.g){if(Math.hypot(v.clientX-d.x,v.clientY-d.y)<7)return;stopSpin();d.g=h("div",{class:"chip ghost"+(d.role?" role":"")},d.name);document.body.append(d.g)}
+  if(!d.g){if(Math.hypot(v.clientX-d.x,v.clientY-d.y)<7)return;stopSpin();d.g=h("div",{class:"chip ghost"+(d.role?" role":"")+(d.check?" seat":"")},h("span",{},d.name),d.check&&h("em",{}));document.body.append(d.g);d.from?.().forEach(e=>e.classList.add("lifting"))}
   d.g.style.left=v.clientX+"px";d.g.style.top=v.clientY+"px";
-  const t=d.find(v);if(t!==d.over){d.over?.classList.remove("over");t?.classList.add("over");d.over=t}
+  const t=d.find(v);if(d.check){
+    if(t!==d.over||!d.seen){d.seen=true;d.over=t;document.querySelectorAll(".swapok").forEach(e=>e.classList.remove("swapok"));
+      const c=d.check(t);d.can=c.ok;c.els.forEach(e=>e.classList.add("swapok"));d.g.classList.toggle("ok",c.ok);d.g.lastElementChild.textContent=c.text}
+  }else if(t!==d.over){d.over?.classList.remove("over");t?.classList.add("over");d.over=t}
   const m=$("main"),r=m.getBoundingClientRect();if(v.clientY>r.bottom-40)m.scrollTop+=12;else if(v.clientY<r.top+40)m.scrollTop-=12;
 });
 addEventListener("pointerup",v=>{
   const d=drag;if(!d||v.pointerId!==d.p)return;
-  const t=d.g?d.find(v):null,far=!!d.g;endDrag();
-  if(far){if(t)d.drop(t)}else d.tap?.();
+  const t=d.g?d.find(v):null,far=!!d.g,ok=!d.check||(far&&d.check(t).ok);if(far&&ok&&d.id)dropAt={id:d.id,x:v.clientX,y:v.clientY};endDrag();
+  if(far){if(t&&ok)d.drop(t)}else d.tap?.();dropAt=null;
 });
 addEventListener("pointercancel",v=>{if(drag&&v.pointerId===drag.p)endDrag()});
 addEventListener("blur",endDrag);
@@ -1340,7 +1471,6 @@ function mixSeats(){
     out={lines,close:close.map(([a,b])=>full(l[a])+" and "+full(l[b])),c:c.id};
   });
   out.sig=JSON.stringify(snap(c).at);mixNote=out;render();
-  document.querySelectorAll(".seatgrid .chip").forEach((e,i)=>move(e,[{transform:"scale(.6) rotate(-6deg)",opacity:0},{transform:"none",opacity:1}],{duration:260,delay:i*9,fill:"backwards",easing:"ease-out"}));
 }
 /* the unit used to balance points: the last finished one unless another is chosen */
 function balSpan(c){const v=U.mix.span,u=c.units;if(v==="all")return"all";const x=u.find(y=>y.id===v)||u[u.length-2]||u[u.length-1];return x===unit(c)?"unit":"past:"+x.id}
@@ -1385,17 +1515,26 @@ function mixPanel(c){
 function seatsView(){
   const c=cls(),nm=shortNames(),l=roster().sort(sorters.last),at={},u=unit(),gm=groupMap(c);l.forEach(s=>{if(s.r!=null)at[s.r+","+s.c]=s});
   const size=(k,t)=>h("label",{class:"row",style:"margin:0"},t,h("input",{type:"number",class:"pts",min:1,max:20,value:String(c[k]),onchange:e=>{const v=Math.max(1,Math.min(20,Math.round(+e.target.value)||c[k]));change(`${t} set to ${v}`,()=>{c[k]=v;c.students.forEach(s=>{if(s.r>=c.rows||s.c>=c.cols)s.r=s.c=null})});render()}}));
-  const grid=h("div",{class:"seatgrid",style:`grid-template-columns:repeat(${c.cols},minmax(0,1fr))`});
-  for(let r=0;r<c.rows;r++)for(let k=0;k<c.cols;k++){const s=at[r+","+k];
-    grid.append(h("div",{class:"cell"+((c.spare||[]).includes(r+","+k)?" sp":""),"data-cell":r+","+k,onclick:()=>{if(seatSel&&!s){const id=seatSel;seatSel=null;place(id,[r,k])}}},s&&chip(s,nm),s&&gm[s.id]?h("span",{class:"gnum"},String(gm[s.id])):null))}
+  const G=groups(c).many,tagAt={};G.forEach(g=>tagAt[g.list.map(cellOf).sort(byPlace)[0]]=g);if(tableSel>G.length)tableSel=0;
+  const grid=h("div",{class:"seatgrid main"+(seatSel?" picking":"")+(tableSel?" tpicking":""),style:`grid-template-columns:repeat(${c.cols},minmax(0,1fr)) 32px`});
+  const doom=(kind,i,on)=>grid.querySelectorAll("[data-cell]").forEach(e=>{if(+e.dataset.cell.split(",")[kind==="row"?0:1]===i)e.classList.toggle("doomed",on)});
+  const cut=(kind,i)=>h("button",{class:"cut",disabled:c[kind==="row"?"rows":"cols"]<2,"aria-label":`Remove ${kind} ${i+1}`,title:`Remove ${kind} ${i+1}`,onpointerenter:e=>e.pointerType==="mouse"&&doom(kind,i,true),onpointerleave:()=>doom(kind,i,false),onclick:()=>dropLine(kind,i)},"\u00d7");
+  for(let k=0;k<c.cols;k++)grid.append(cut("column",k));grid.append(h("span"));
+  for(let r=0;r<c.rows;r++){
+    for(let k=0;k<c.cols;k++){const q=r+","+k,s=at[q],g=tagAt[q];
+      grid.append(h("div",{class:"cell"+((c.spare||[]).includes(q)?" sp":"")+(g?" tagged":""),"data-cell":q,onclick:()=>{if(seatSel&&!s){const id=seatSel;seatSel=null;place(id,[r,k])}}},s&&chip(s,nm),g?tableTag(c,g):s&&gm[s.id]?h("span",{class:"gnum"},String(gm[s.id])):null))}
+    grid.append(cut("row",r));
+  }
+  const sd=h("input",{type:"checkbox",onchange:e=>{U.seatData=e.target.checked;render()}});sd.checked=!!U.seatData;
+  const data=h("div",{class:"row datarow"},h("label",{class:"opt"},sd,"Show student data"),U.seatData?D.traits.filter(t=>MARKS[t.id]).map(t=>h("span",{class:"key"},h("i",{style:"background:"+MARKS[t.id]}),t.name+" "+l.filter(s=>hasTrait(s,t.id)).length)):null);
   const past=c.units.filter(x=>x!==u&&x.def),from=h("select",{"aria-label":"Unit to copy"},[...past].reverse().map(x=>opt(x.id,x.name,"")));
   return h("div",{class:"page"+(c.temp?" temp":"")},
     c.temp?panel("Today's seats only","lemon",h("p",{},`${(charts(c).find(x=>x.id===c.using)||{name:""}).name?"Using "+charts(c).find(x=>x.id===c.using).name+". ":""}Moves you make now are temporary. The ${u.name} default comes back by itself tomorrow.`),
         h("div",{class:"row"},h("button",{class:"btn main",onclick:endTemp},"Back to default now"),h("button",{class:"btn",onclick:()=>ask("Make today's seats the default?",`They replace the default seats for ${u.name}.`,"Make default",keepTemp)},"Make these the default"),h("button",{class:"btn",onclick:saveChart},"Save this chart")),chartRows(c))
       :panel("Default seats for "+u.name,"sky",h("p",{},`Moves you make here are saved as the default for ${u.name}.`),h("div",{class:"row"},h("button",{class:"btn main",onclick:startTemp},"Change seats just for today"),h("button",{class:"btn",disabled:!l.some(s=>s.r!=null),onclick:saveChart},"Save this chart")),chartRows(c)),
     panel("Seating grid",c.temp?"lemon":"sky",h("div",{class:"row"},size("rows","Rows"),size("cols","Columns")),
-      h("p",{class:"soft"},"Drag a name to a seat, or tap a name and then a seat. Dropping on a taken seat swaps the two. Desks that touch make a group unless you change it with Customize groups."),
-      h("div",{class:"row"},h("button",{class:"btn",disabled:!seatKeys(c).length,onclick:editGroups},"Customize groups"),Object.keys(c.sets||{}).length||c.solo?h("button",{class:"btn",onclick:()=>change("Groups follow touching desks",()=>{c.sets={};c.solo=false})},"Reset groups"):null),grid,h("div",{class:"front"},"Front"),h("h3",{},"Not seated"),h("div",{class:"tray"},l.filter(s=>s.r==null).map(s=>chip(s,nm)))),
+      h("p",{class:"soft"},"Drag a name to a seat to move or swap. Drag a table number onto another table to swap everyone at both. You can also tap one, then the other. The \u00d7 buttons remove a row or column."),
+      h("div",{class:"row"},h("button",{class:"btn",disabled:!seatKeys(c).length,onclick:editGroups},"Customize groups"),Object.keys(c.sets||{}).length||c.solo?h("button",{class:"btn",onclick:()=>change("Groups follow touching desks",()=>{c.sets={};c.solo=false})},"Reset groups"):null),data,grid,h("div",{class:"front gridfront"},"Front"),h("h3",{},"Not seated"),h("div",{class:"tray"},l.filter(s=>s.r==null).map(s=>chip(s,nm)))),
     mixPanel(c),layoutPanel(),
     panel("More","lilac",h("div",{class:"row"},h("button",{class:"btn danger",onclick:()=>{seatSel=null;change("Cleared all seats",()=>{c.spare=[];c.students.forEach(s=>s.r=s.c=null)})}},"Clear seats")),
       past.length?h("div",{class:"row"},from,h("button",{class:"btn",onclick:()=>{const x=past.find(y=>y.id===from.value);change("Copied seats from "+x.name,()=>loadSeats(c,x.def))}},"Copy these seats")):null));
@@ -1767,7 +1906,7 @@ function numberChoice(){openDlg("Student numbers",h("p",{},"Some students have n
 document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="z"&&!/INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();e.shiftKey?redo():undo()}});
 (async()=>{
   try{db=await openDB();const[d,u,ev]=[await getAll("kv","data"),await getAll("kv","ui"),await getAll("events")];
-    if(d)D={...D,v:1,...JSON.parse(d)};if(u)U={...U,...JSON.parse(u)};const redo1=[...migrate(D,ev),...fixTypos(D,ev)];refit(D);if(u&&!JSON.parse(u).named){if(U.nameStyle==="first")U.nameStyle="initial";U.named=1}if(u&&JSON.parse(u).mix&&!(JSON.parse(u).named>=2)){U.named=2;Object.assign(U.mix,{layout:"utables",size:"count",groups:7,desks:0})}U.mix={...MIX,...U.mix};U.showNotes=false;E=new Map(ev.map(e=>[e.id,e]));settle();if(d&&redo1.length)put(redo1,[]);if(d)saveD();navigator.storage?.persist?.().catch(()=>{})}
+    if(d)D={...D,v:1,...JSON.parse(d)};if(u)U={...U,...JSON.parse(u)};const redo1=[...migrate(D,ev),...fixTypos(D,ev)];refit(D);if(u&&!JSON.parse(u).named){if(U.nameStyle==="first")U.nameStyle="initial";U.named=1}if(u&&JSON.parse(u).mix&&!(JSON.parse(u).named>=2)){U.named=2;Object.assign(U.mix,{layout:"utables",size:"count",groups:7,desks:0})}U.mix={...MIX,...U.mix};U.showNotes=false;U.seatData=false;E=new Map(ev.map(e=>[e.id,e]));settle();if(d&&redo1.length)put(redo1,[]);if(d)saveD();navigator.storage?.persist?.().catch(()=>{})}
   catch(e){db=null;saving=false}
   await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,400))]).catch(()=>{});
   render();
