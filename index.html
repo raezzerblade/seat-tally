@@ -125,7 +125,6 @@ p{margin:0 0 12px;max-width:68ch}
 .desk .rb{position:absolute;top:3px;left:50%;transform:translateX(-50%);max-width:94%;z-index:1;touch-action:none;font:600 clamp(12px,13cqh,16px)/1.2 var(--big);background:var(--floor);border-radius:4px;padding:1px 9px;white-space:nowrap;cursor:grab}
 .desk .rb::after{content:"";position:absolute;inset:-6px -10px}
 .desk .rb span{pointer-events:none}
-.desk .rb .sm{display:none}
 .desk.lead{background:#fff3c9}
 .desk.lead .rb{background:var(--pencil)}
 .desk.has .nm{top:20%}
@@ -136,11 +135,11 @@ p{margin:0 0 12px;max-width:68ch}
   .desk .rb{top:1px;font-size:12px;line-height:1.15;padding:0 8px}
   .desk.has .nm{top:15px;bottom:36%;font-size:clamp(10px,min(calc(200cqw / var(--len)),30cqh),32px)}
 }
-@container (max-width:84px){.desk .rb .lg{display:none}.desk .rb .sm{display:inline}.desk .rb{padding:0 6px}}
+@container (max-width:84px){.desk .rb .lg{display:none}.desk .rb .ico{margin:0}.desk .rb{padding:0 6px}}
 @container (max-height:62px) and (min-width:61px){
-  .desk .rb{top:2px;left:2px;transform:none;padding:0 4px;font-size:11px;line-height:1.25}
-  .desk .rb .lg{display:none}.desk .rb .sm{display:inline}
-  .desk.has .nm{top:2px;left:20px;bottom:46%;font-size:clamp(10px,min(calc(170cqw / var(--len)),40cqh),32px)}
+  .desk .rb{top:2px;left:2px;transform:none;padding:0 1px;font-size:11px;line-height:1.25}
+  .desk .rb .lg{display:none}.desk .rb .ico{margin:0}
+  .desk.has .nm{top:2px;left:18px;right:1px;bottom:46%;font-size:clamp(10px,min(calc(150cqw / var(--len)),40cqh),32px)}
 }
 @container (max-width:60px){
   .desk .ft{left:4px;right:3px;bottom:3px}
@@ -154,19 +153,55 @@ p{margin:0 0 12px;max-width:68ch}
 .types .act{background:none;color:#fff;box-shadow:inset 0 0 0 2px #7f8fb8;padding:4px 14px}
 .ghost.role{background:var(--pencil);width:auto;min-width:90px;padding:0 14px;font-size:19px}
 
-/* gold border on hover, for one desk or a whole group */
+/* grey while the cursor is over a desk or group; yellow means selected */
 .chart{isolation:isolate}
 .pod{position:relative}
-.pod.glow::before{content:"";position:absolute;inset:-6px;z-index:-1;border-radius:13px;background:linear-gradient(110deg,#ffc931 20%,#fff3c0 45%,#ffc931 70%,#e5a800);background-size:260% 100%;animation:shine 1.3s linear infinite,ring .18s ease-out}
-.pod.glow .desk{box-shadow:0 0 0 2px var(--pencil)}
-@keyframes shine{from{background-position:130% 0}to{background-position:-130% 0}}
+.desk{transition:background .13s,box-shadow .13s}
+.pod.glow::before{content:"";position:absolute;inset:-5px;z-index:-1;border-radius:13px;background:#7f8b9d;animation:ring .16s ease-out}
+.pod.glow .desk:not(.sel){background:#d3dae3}
 @keyframes ring{from{inset:0;opacity:0}}
 @media (hover:hover) and (pointer:fine){
   .pod:hover{z-index:2}
-  .desk:hover:not(.sel){box-shadow:0 0 0 4px var(--pencil),0 3px 16px #e5a800aa;animation:goldin .22s ease-out}
-  .tag:hover:not(.sel){box-shadow:0 0 0 4px var(--pencil)}
+  .desk:hover:not(.sel):not(.picked){background:#d3dae3;box-shadow:0 0 0 3px #7f8b9d}
+  .tag:hover:not(.sel){background:#4d5a75}
+  .rchip:hover:not(.last),.types button:hover:not(.last):not(.act){background:#dfe5ec}
 }
-@keyframes goldin{from{box-shadow:0 0 0 0 var(--pencil),0 0 0 #e5a80000}60%{box-shadow:0 0 0 7px var(--pencil),0 3px 20px #e5a800}}
+.desk.sel,.desk.picked{background:var(--pencil)}
+.front{text-align:center;font:800 17px/1.3 var(--big);color:var(--ink);background:var(--pod);border-radius:5px;margin:0 10px 8px;padding:2px}
+.stage{grid-template-rows:auto minmax(0,1fr) auto}
+.chart{justify-content:safe center;align-content:safe center}
+.gapx{flex:1}
+
+/* symbols, notifications */
+.ico{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}
+.rchip .ico{margin-right:7px}
+.desk .rb .ico{margin-right:4px}
+.icons{display:grid;grid-template-columns:repeat(auto-fill,64px);gap:8px}
+.icons .btn{height:60px;font-size:28px;padding:0}
+.icons [aria-pressed=true]{background:var(--pencil)}
+#bell{position:relative;border:0;background:none;width:44px;height:42px;border-radius:6px;display:grid;place-items:center;flex:none;padding:0}
+#bell[aria-current]{background:var(--ink);color:#fff}
+.bn{background:var(--bad);color:#fff;font:800 15px/19px var(--big);min-width:19px;border-radius:10px;padding:0 5px;text-align:center}
+.bn[hidden]{display:none}
+#bell .bn{position:absolute;top:0;right:0}
+.nots{border-style:solid;display:flex;align-items:center;justify-content:center;gap:8px}
+.alerts{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.alert{border:2px solid var(--line);border-top:7px solid var(--k);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column}
+.alert>.row{margin-top:auto!important;padding-top:12px}
+.alert table{width:auto}.alert td{padding:4px 8px 4px 0;border:0}
+.ahead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ahead b{font:800 23px/1.1 var(--big)}
+.acount{font-weight:600;margin:4px 0 6px}
+.avoid{display:flex;gap:5px;align-items:center;min-width:180px}
+input.avin{width:130px;padding:4px 9px}
+.avn{border:0;background:var(--ink);color:#fff;border-radius:6px;min-height:40px;min-width:46px;font-weight:600;padding:0 9px;white-space:nowrap}
+.pop{position:fixed;z-index:70;background:#fff;border:2px solid var(--ink);border-radius:7px;box-shadow:0 6px 18px #17264a44;min-width:170px;max-height:50vh;overflow:auto;padding:4px}
+.pop>button,.pop>span{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 10px;border-radius:4px;font-weight:600}
+.pop>button:hover{background:var(--floor)}
+.prow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:2px 2px 2px 10px;font-weight:600}
+.prow button{border:0;background:none;width:38px;height:38px;font:600 24px/1 var(--big);border-radius:5px}
+.prow button:hover{background:var(--bad);color:#fff}
+.page.wide{max-width:1240px}
 
 /* seating notes and shuffle report */
 .mid{text-align:center!important}
@@ -257,8 +292,10 @@ svg text{fill:var(--ink);font:600 15px var(--big)}
 }
 @media (max-width:760px){
   header{flex-wrap:wrap;padding:6px 8px;gap:6px}
-  #menu{order:0}.acts{order:1;margin-left:auto}nav{order:2}#status{order:3;text-align:left;font-size:13px}
-  #menu{max-width:120px}
+  #menu{order:0}#bell{order:1;margin-left:auto;width:36px}.acts{order:1}nav{order:2}#status{order:3;text-align:left;font-size:13px}
+  #menu{flex:0 1 auto;min-width:0;max-width:112px}
+  header{flex-wrap:wrap}
+  .acts .btn{font-size:15px}
   nav button{padding:6px 8px;font-size:15px}
   .acts{gap:4px}.acts .btn{padding:4px 8px}
   .page{padding:10px}.panel>.body{padding:12px}
@@ -274,7 +311,7 @@ svg text{fill:var(--ink);font:600 15px var(--big)}
   #app{grid-template:"head head" auto "main strip" minmax(0,1fr) / minmax(0,1fr) auto}
   header{flex-wrap:nowrap;padding:3px 8px;gap:6px;border-bottom-width:2px}
   #menu{max-width:118px;min-height:36px;order:0}#menu b{font-size:19px}
-  nav{order:0}.acts{order:4;margin:0}#status{order:3;font-size:12px;text-align:right}
+  nav{order:0}#bell{order:4;margin:0;width:38px;height:36px}.acts{order:4;margin:0}#status{order:3;font-size:12px;text-align:right}
   nav button{padding:3px 8px;font-size:14px;min-height:32px}
   .acts .btn{min-height:36px;padding:2px 8px;font-size:14px}.acts .pick{font-size:18px}
   #strip{width:218px;border-top:0;border-left:2px solid var(--ink);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);overflow:hidden}
@@ -286,10 +323,12 @@ svg text{fill:var(--ink);font:600 15px var(--big)}
   #strip .cats button{flex:1 0 min-content;min-height:38px;padding:5px 3px 1px;font-size:13px;line-height:1}
   .types{max-height:none;flex-direction:column;flex-wrap:nowrap;padding:6px;gap:5px}
   .types button{min-height:40px;font-size:15px;display:flex;justify-content:space-between;align-items:center;flex:none;padding:2px 12px}
-  .types.roles{display:grid;grid-template-columns:1fr 1fr;align-content:start}
-  .types.roles button{padding:2px 8px;justify-content:center}
+  .types.roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
+  .types.roles button{padding:2px 4px;justify-content:center;font-size:14px}
+  .types.roles .ico{margin-right:4px}
   .types .gap{display:none}
   .chart{padding:0 8px 6px}
+  .front{font-size:12px;line-height:1.1;margin:0 8px 3px;padding:1px}
   .tag{height:28px;font-size:18px}
   .tag .gname{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .tag .gn{flex:none}
@@ -346,8 +385,16 @@ const saveD=()=>write(k=>k.put(JSON.stringify(D),"data"));
 const saveU=()=>write(k=>k.put(JSON.stringify(U),"ui"));
 
 /* ---------- roles, seating notes and group names: starting values ---------- */
-const starterRoles=()=>[{id:"r-lead",name:"Leader",lead:true},{id:"r-hist",name:"Historian"},{id:"r-create",name:"Creative"},{id:"r-check",name:"Checker"}];
-const starterTraits=()=>[{id:"high",name:"High performing"},{id:"low",name:"Struggling"},{id:"talk",name:"Talkative"}];
+const starterRoles=()=>[{id:"r-lead",name:"Leader",lead:true,icon:"crown"},{id:"r-hist",name:"Historian",icon:"book"},{id:"r-create",name:"Creative",icon:"bulb"},{id:"r-check",name:"Checker",icon:"check"}];
+const starterTraits=()=>[{id:"high",name:"High achiever"},{id:"talk",name:"Socialite"},{id:"low",name:"Struggling"}];
+/* fills in settings that older saved data does not have yet */
+function refit(d){
+  d.seen??={};d.roles??=starterRoles();d.traits??=starterTraits();
+  d.cats.forEach(k=>{k.alert??=["good","bad"].includes(k.id)?5:0});
+  const ic=Object.fromEntries(starterRoles().map(r=>[r.id,r.icon])),spare=["star","clock","voice","pencil","search","flag","heart","box"];d.roles.forEach((r,i)=>{r.icon??=ic[r.id]||spare[i%spare.length]});
+  const was={high:"High performing",talk:"Talkative"},now=Object.fromEntries(starterTraits().map(t=>[t.id,t.name]));
+  if(d.traits.some(t=>was[t.id]===t.name)){d.traits.forEach(t=>{if(was[t.id]===t.name)t.name=now[t.id]});const o=["high","talk","low"];d.traits.sort((a,b)=>(o.indexOf(a.id)+1||9)-(o.indexOf(b.id)+1||9))}
+}
 const meta=()=>JSON.stringify({classes:D.classes,cats:D.cats,roles:D.roles,traits:D.traits});
 /* saved copies of two names that were once misspelled */
 function fixTypos(d,ev){
@@ -365,8 +412,9 @@ const starter=()=>[
   {id:"part",name:"Participation",color:"#2257c4",types:[T("p-share","Share"),T("p-question","Question"),T("p-teamwork","Teamwork"),T("p-online","Online")]},
   {id:"good",name:"Good behavior",color:"#1b7a48",types:[T("g-help","Helping"),T("g-greet","Greeting"),T("g-clean","Cleaning up"),T("g-lead","Leading")]},
   {id:"bad",name:"Bad behavior",color:"#c0362c",types:[T("b-sleep","Sleeping"),T("b-phones","Headphones"),T("b-device","Device"),T("b-off","Off task"),T("b-disrupt","Disruptive")]}];
-let D={v:2,classes:[],tomb:{},cats:starter(),roles:starterRoles(),traits:starterTraits()};
-let U={cls:null,view:"chart",tab:"students",cat:"part",last:{},pick:{},pickMode:"remaining",sort:"last",period:"unit",scope:"unit",by:"students",order:"most",absent:{},lastBackup:0,confirmUndo:true,tap:"double",showPts:true,nameStyle:"first",closed:false,listMode:"points",mix:{layout:"keep",traits:{high:true,low:true,talk:true},apart:true,near:"next",mixup:true,bal:false,cat:"part",span:""}};
+let D={v:2,classes:[],tomb:{},cats:starter(),roles:starterRoles(),traits:starterTraits(),seen:{}};
+let U={cls:null,view:"chart",tab:"students",cat:"part",last:{},pick:{},pickMode:"remaining",sort:"last",period:"unit",scope:"unit",by:"students",order:"most",absent:{},lastBackup:0,confirmUndo:true,tap:"double",showPts:true,nameStyle:"initial",named:1,closed:false,showNotes:true,mix:{layout:"keep",size:"4",order:"last",traits:{high:true,low:true,talk:true},apart:true,near:"next",mixup:true,mode:"mixed",by:"marks",cat:"part",span:""}};
+const MIX={...U.mix};
 let E=new Map(),undoS=[],redoS=[],sel=null,picked=null,drawer=false,subj=null;
 /* version 1 kept good and bad behavior together, with minus points for bad */
 function migrate(d,ev){
@@ -410,6 +458,7 @@ function shortNames(){
   for(const s of l){
     if(U.nameStyle==="full")m[s.id]=full(s);
     else if(U.nameStyle==="last")m[s.id]=s.last||s.first||full(s);
+    else if(U.nameStyle==="initial")m[s.id]=(s.first+(s.last?" "+s.last[0]+".":"")).trim()||full(s);
     else{const dup=l.some(o=>o!==s&&o.first.toLowerCase()===s.first.toLowerCase());m[s.id]=(s.first+(dup&&s.last?" "+s.last[0]+".":"")).trim()||full(s)}
   }
   return m;
@@ -423,8 +472,8 @@ const sorters={
 /* ---------- default and temporary seats ----------
    Each unit keeps its own default. While c.temp holds today's date, moves
    are for today only; the default returns the next day or on request. */
-const snap=c=>({rows:c.rows,cols:c.cols,at:Object.fromEntries(roster(c).filter(s=>s.r!=null).map(s=>[s.id,[s.r,s.c]])),names:{...c.names},roles:{...c.roles}});
-function loadSeats(c,d){c.names={...d.names};c.roles={...d.roles};c.rows=d.rows;c.cols=d.cols;c.students.forEach(s=>{const p=!s.removed&&d.at[s.id];s.r=p?p[0]:null;s.c=p?p[1]:null})}
+const snap=c=>({rows:c.rows,cols:c.cols,at:Object.fromEntries(roster(c).filter(s=>s.r!=null).map(s=>[s.id,[s.r,s.c]])),names:{...c.names},roles:{...c.roles},solo:!!c.solo});
+function loadSeats(c,d){c.names={...d.names};c.roles={...d.roles};c.solo=!!d.solo;c.rows=d.rows;c.cols=d.cols;c.students.forEach(s=>{const p=!s.removed&&d.at[s.id];s.r=p?p[0]:null;s.c=p?p[1]:null})}
 const settle=()=>{D.classes.forEach(c=>{tidyRoles(c);if(!c.temp||!unit(c).def)unit(c).def=snap(c)});moved=null};
 function expireTemp(){let hit=false;for(const c of D.classes)if(c.temp&&c.temp!==day()){loadSeats(c,unit(c).def);c.temp=null;hit=true}if(hit)saveD();return hit}
 const startTemp=()=>change("Moves are for today only",()=>{const c=cls();unit(c).def=snap(c);c.temp=day()});
@@ -478,7 +527,9 @@ function give(ids,type){
   put(add,[]);if(Object.keys(D.tomb).length)saveD();
   push({label:who+": "+type.name+" +"+type.pts,add,del:[]});
   U.last[k.id]=type.id;saveU();sel=null;picked=null;
-  refreshPoints(ids,type.pts);renderStrip();say(who+": "+type.name+" +"+type.pts);
+  refreshPoints(ids,type.pts);renderStrip();
+  const was=+($("#bell .bn")?.textContent||0),n=bellCount(),more=n>was;if(more)bellCount(true);
+  say(who+": "+type.name+" +"+type.pts+(more?". New notification":""),more?4500:2600);
 }
 function refreshPoints(ids,pts){
   const m=totals(U.view==="list"?U.period:"unit"),k=cat().id;
@@ -522,6 +573,7 @@ function markSel(){
 /* ---------- groups: touching desks, numbered clockwise from the bottom left ---------- */
 function groups(c=cls()){
   const at={},l=roster(c).filter(s=>s.r!=null);l.forEach(s=>at[s.r+","+s.c]=s);
+  if(c.solo)return{many:[],solo:l.map(s=>({list:[s],r:s.r,c:s.c}))};
   const seen=new Set(),out=[];
   for(const s of l){
     if(seen.has(s.id))continue;const q=[s],g=[];seen.add(s.id);
@@ -626,30 +678,31 @@ function dropPeriod(c){
 }
 let navAt=null;
 function render(){
-  stopSpin();endDrag();expireTemp();
+  stopSpin();endDrag();hidePop();expireTemp();
   const c=cls();if(c)U.cls=c.id;const k=cat();if(k)U.cat=k.id;
   document.documentElement.style.setProperty("--cat",k?k.color:"#2257c4");document.documentElement.style.setProperty("--on",k?ink(k.color):"#fff");
   sel=null;picked=null;
   $("#app").className=(U.closed?"closed ":"")+(drawer?"drawer":"");
   $("#rail").replaceChildren(h("div",{class:"in"},h("h1",{},"Seat Tally"),
     periods().map(x=>h("div",{class:"pwrap"},h("button",{class:"ptab","aria-current":x===c?"true":null,onclick:()=>openPeriod(x.id)},h("b",{},x.name),h("span",{},plural(roster(x).length,"student")),h("span",{},unit(x).name),x.temp?h("em",{},"Seats changed today"):null),h("button",{class:"pdel","aria-label":"Delete "+x.name,title:"Delete "+x.name,onclick:()=>dropPeriod(x)},"\u00d7"))),
-    h("button",{class:"addp",onclick:()=>{drawer=false;render();newClass()}},"Add a period")));
+    h("button",{class:"addp",onclick:()=>{drawer=false;render();newClass()}},"Add a period"),h("button",{class:"addp nots",onclick:()=>{drawer=false;go("alerts")}},"Notifications",h("b",{class:"bn",hidden:true}))));
   const old=$("#status")?.textContent||"";
   const menu=h("button",{id:"menu","aria-label":"Periods",onclick:()=>{if(docked()){U.closed=!U.closed;saveU()}else drawer=!drawer;$("#app").className=(U.closed?"closed ":"")+(drawer?"drawer":"")}});
   menu.innerHTML='<svg width="24" height="20" viewBox="0 0 24 20" aria-hidden="true"><path d="M2 3h20M2 10h20M2 17h20" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
   if(c)menu.append(h("b",{},c.name));
-  const ind=h("i");
+  const ind=h("i"),bell=h("button",{id:"bell","aria-current":U.view==="alerts"?"page":null,onclick:()=>go("alerts")});bell.innerHTML=BELL;bell.append(h("b",{class:"bn",hidden:true}));
   $("header").replaceChildren(menu,
     h("nav",{},ind,VIEWS.map(([v,t])=>h("button",{"aria-current":U.view===v?"page":null,onclick:()=>go(v)},t))),
     h("div",{id:"status",role:"status"},old),
-    h("div",{class:"acts"},h("button",{class:"btn",id:"undo",onclick:undo},"Undo"),h("button",{class:"btn",id:"redo",onclick:redo},"Redo"),
+    bell,h("div",{class:"acts"},h("button",{class:"btn",id:"undo",onclick:undo},"Undo"),h("button",{class:"btn",id:"redo",onclick:redo},"Redo"),
       h("button",{class:"btn pick",onclick:pickOne,disabled:!c},"Pick"),h("button",{class:"btn","aria-label":"Random picker options",onclick:pickOptions},"\u22ef")));
-  const on=$("nav [aria-current]"),place=()=>{ind.style.left=on.offsetLeft+"px";ind.style.width=on.offsetWidth+"px"};place();
+  const on=$("nav [aria-current]");if(on){const place=()=>{ind.style.left=on.offsetLeft+"px";ind.style.width=on.offsetWidth+"px"};place();
   if(navAt&&navAt.x!==on.offsetLeft)move(ind,[{left:navAt.x+"px",width:navAt.w+"px"},{left:on.offsetLeft+"px",width:on.offsetWidth+"px"}],{duration:220,easing:"ease-out"});
-  navAt={x:on.offsetLeft,w:on.offsetWidth};
+  navAt={x:on.offsetLeft,w:on.offsetWidth}}else{ind.style.display="none";navAt=null}
+  bellCount();
   armedAt=0;clearTimeout(armT);syncUndo();
   const m=$("main"),y=m.scrollTop;
-  const v=!c&&U.view!=="setup"?h("div",{class:"page"},welcome()):({chart:chartView,list:listView,trends:trendsView,seats:seatsView,setup:setupView})[U.view]();
+  const v=!c&&U.view!=="setup"?h("div",{class:"page"},welcome()):({chart:chartView,list:listView,trends:trendsView,seats:seatsView,setup:setupView,alerts:alertsView})[U.view]();
   m.replaceChildren(...[!saving&&h("div",{class:"warn"},"Changes are not being saved here. Install the app on your device to keep data."),v].filter(Boolean));m.scrollTop=y;
   renderStrip();
 }
@@ -657,7 +710,7 @@ function welcome(){return panel("Set up your first period","lemon",
   h("p",{},"Add a period, then load your student list from a spreadsheet or type it in."),
   h("div",{class:"row"},h("button",{class:"btn main",onclick:newClass},"Add a period"),h("button",{class:"btn",onclick:sample},"Try a sample period"),h("button",{class:"btn",onclick:()=>restorePick()},"Restore a backup")))}
 function renderStrip(){
-  const st=$("#strip"),k=cat();if(!cls()||!k||!["chart","list"].includes(U.view)||(U.view==="list"&&U.listMode==="notes")){st.replaceChildren();return}
+  const st=$("#strip"),k=cat();if(!cls()||!k||!["chart","list"].includes(U.view)){st.replaceChildren();return}
   const rolesOn=tray==="roles"&&U.view==="chart",one=sel&&sel.key[0]==="s"?cls().students.find(s=>s.id===sel.ids[0]):null,grp=sel&&sel.key[0]==="g"?+sel.key.slice(1):0,lt=lastType(),hide=sel?"":" hide";
   const flip=()=>move($(".types"),[{transform:"translateY(10px)",opacity:.4},{transform:"none",opacity:1}],{duration:160});
   const swap=fn=>()=>{const keep=sel,p=picked;arm=null;fn();saveU();render();sel=keep;picked=p;markSel();renderStrip();flip()};
@@ -671,7 +724,7 @@ function renderStrip(){
       :h("button",{class:"btn"+hide,onclick:()=>{if(isAway(one))delete U.absent[one.id];else U.absent[one.id]=day();saveU();render();say(full(one)+(isAway(one)?" marked absent today":" marked here"))}},one&&isAway(one)?"Here":"Absent"),
     grp?h("button",{class:"btn",onclick:swap(()=>{tray=rolesOn?"points":"roles"})},rolesOn?"Points":"Roles")
       :h("button",{class:"btn"+hide,onclick:()=>studentSheet(one.id)},"Details")),
-    rolesOn?roleTray():h("div",{class:"types"},k.types.map(t=>h("button",{class:t===lt?"last":"",onclick:()=>{stopSpin();if(sel)give(sel.ids,t);else{U.last[k.id]=t.id;saveU();renderStrip()}}},t.name,t.pts!==1&&h("b",{},"+"+t.pts)))));
+    rolesOn?roleTray():h("div",{class:"types"},k.types.map(t=>h("button",{class:t===lt?"last":"",onclick:()=>{stopSpin();U.last[k.id]=t.id;saveU();renderStrip()}},t.name,t.pts!==1&&h("b",{},"+"+t.pts)))));
 }
 
 /* ---------- chart ---------- */
@@ -683,8 +736,8 @@ function chartView(){
   const tops=G.many.map(g=>{const r=Math.min(...g.list.map(s=>s.r));return{g,r,c:Math.min(...g.list.filter(s=>s.r===r).map(s=>s.c))}});
   const rs=seated.map(s=>s.r),cs=seated.map(s=>s.c),r0=Math.min(...rs),r1=Math.max(...rs),c0=Math.min(...cs),c1=Math.max(...cs);
   const low=innerHeight<=500,H=low?"30px":"38px",rows=[tops.some(t=>t.r===r0)?H:"6px"],cols=[];
-  for(let r=r0;r<=r1;r++)rows.push(rs.includes(r)?"minmax(0,132px)":tops.some(t=>t.r===r+1)?H:"14px");
-  for(let x=c0;x<=c1;x++)cols.push(cs.includes(x)?"minmax(0,190px)":"16px");
+  for(let r=r0;r<=r1;r++)rows.push(rs.includes(r)?"minmax(38px,132px)":tops.some(t=>t.r===r+1)?H:"14px");
+  for(let x=c0;x<=c1;x++)cols.push(cs.includes(x)?"minmax(40px,190px)":"16px");
   const el=h("div",{class:"chart"+(tray==="roles"?" rolemode":""),style:`grid-template-rows:${rows.join(" ")};grid-template-columns:${cols.join(" ")}`});
   const z=v=>v?"":" zero";
   for(const s of seated){
@@ -692,8 +745,8 @@ function chartView(){
     const isTop=tops.some(t=>t.r===s.r&&t.c===s.c),role=roleOf(c,s.id);
     el.append(h("div",{class:"pod",style:`grid-area:${s.r-r0+2}/${s.c-c0+1};border-radius:${isTop?"0":R(-1,-1)} ${R(-1,1)} ${R(1,1)} ${R(1,-1)}`},
       h("button",{class:"desk"+(isAway(s)?" away":"")+(role?" has":"")+(role&&role.lead?" lead":""),
-        onpointerdown:e=>{if(role&&(tray==="roles"||e.target.closest(".rb")))startDrag(e,{name:role.name,role:true,find:v=>under(v,".desk"),drop:t=>dropRole(s.id,t)})},"data-s":s.id,"data-k":"s"+s.id,style:"--len:"+Math.max(5,nm[s.id].length),onclick:()=>tap("s"+s.id,[s.id],full(s))},
-        role&&h("span",{class:"rb",title:role.name},h("span",{class:"lg"},role.name),h("span",{class:"sm"},short(role))),
+        onpointerdown:e=>{if(role&&(tray==="roles"||e.target.closest(".rb")))startDrag(e,{name:role.name,role:true,find:v=>under(v,".desk"),drop:t=>dropRole(s.id,t)})},"data-s":s.id,"data-k":"s"+s.id,style:"--len:"+Math.max(8,nm[s.id].length),onclick:()=>tap("s"+s.id,[s.id],full(s))},
+        role&&h("span",{class:"rb",title:role.name},icon(role.icon),h("span",{class:"lg"},role.name)),
         h("span",{class:"nm"},nm[s.id]),
         h("span",{class:"ft"},U.showPts?h("span",{class:"pt"+z(v),"data-c":k.id},String(v)):h("span"),
           isAway(s)?h("span",{class:"ot"},"Absent"):U.showPts&&h("span",{class:"ot"},rest.map(x=>{const w=tot(m,s.id,x.id);return h("span",{class:z(w),style:kvar(x),title:x.name},String(w))}))))));
@@ -706,9 +759,10 @@ function chartView(){
       h("span",{class:"gn"},String(t.g.n)),name&&h("span",{class:"gname"},name),U.showPts&&h("span",{class:"tp"},String(sumOf(m,ids,k.id)))));
   }
   const off=l.length-seated.length;
-  return h("div",{class:"stage"},h("div",{class:"notes"},
+  const least=sum(rows,x=>x.startsWith("minmax")?38:parseInt(x))+14; // below this the chart scrolls instead of shrinking
+  return h("div",{class:"stage",style:`grid-template-rows:auto minmax(${least}px,1fr) auto`},h("div",{class:"notes"},
     c.temp&&h("div",{class:"note"},"Seats changed for today",h("button",{class:"btn",onclick:endTemp},"Back to default")),
-    off>0&&h("button",{class:"btn",onclick:()=>go("seats")},plural(off,"student")+" without a seat")),el);
+    off>0&&h("button",{class:"btn",onclick:()=>go("seats")},plural(off,"student")+" without a seat")),el,h("div",{class:"front"},"Front"));
 }
 
 /* ---------- list ---------- */
@@ -719,17 +773,15 @@ function periodSelect(cur,fn){
     months.map(m=>opt("month:"+m,new Date(m+"-15T12:00").toLocaleDateString(undefined,{month:"long",year:"numeric"}),cur)));
 }
 function listView(){
-  const pages=seg([["points","Points"],["notes","Seating notes"]],U.listMode,v=>{U.listMode=v;saveU();render()});
-  if(U.listMode==="notes")return h("div",{class:"page"},panel(cls().name+" seating notes","pink",h("div",{class:"row"},pages,sortSelect(false)),notesView()));
-  const m=totals(U.period),l=roster().sort(sorters[U.sort]||((a,b)=>tot(m,b.id,U.sort)-tot(m,a.id,U.sort)));
-  return h("div",{class:"page"},panel(cls().name+" points","sky",
-    h("div",{class:"row"},pages,periodSelect(U.period,v=>{U.period=v;saveU();render()}),sortSelect(true)),
-    h("p",{class:"soft"},"Tap a total to see what it is made of and change it. Tap a name to give points."),
-    h("div",{class:"scroll"},h("table",{},h("thead",{},h("tr",{},h("th",{},"No."),h("th",{},"Student"),cats().map(k=>h("th",{class:"n"},k.name)))),
+  const c=cls(),m=totals(U.period),l=roster().sort(sorters[U.sort]||((a,b)=>tot(m,b.id,U.sort)-tot(m,a.id,U.sort)));
+  return h("div",{class:"page wide"},panel(c.name+" points","sky",
+    h("div",{class:"row"},periodSelect(U.period,v=>{U.period=v;saveU();render()}),sortSelect(true),h("button",{class:"btn",onclick:()=>{U.showNotes=!U.showNotes;saveU();render()}},U.showNotes?"Hide seating notes":"Show seating notes")),
+    h("p",{class:"soft"},"Tap a total to see what it is made of and change it. Double-tap a name to give points."+(U.showNotes?" Boxes and names to avoid are used when you shuffle seats. They never show on the chart, but hide them here before you project.":"")),
+    h("div",{class:"scroll"},h("table",{},h("thead",{},h("tr",{},h("th",{},"No."),h("th",{},"Student"),cats().map(k=>h("th",{class:"n"},k.name)),U.showNotes&&[D.traits.map(t=>h("th",{class:"mid"},t.name)),h("th",{},"Avoid sitting near")])),
       h("tbody",{},l.map(s=>h("tr",{"data-s":s.id,"data-k":"s"+s.id},
         h("td",{},h("input",{class:"num",inputmode:"numeric",value:s.num,"aria-label":"Number for "+full(s),onchange:e=>quiet("Changed number for "+full(s),()=>s.num=e.target.value.trim())})),
         h("td",{class:"tap",onclick:()=>tap("s"+s.id,[s.id],full(s))},(U.sort==="last"&&s.last?s.last+", "+s.first:full(s))+(isAway(s)?" (absent)":"")),
-        cats().map(k=>{const v=tot(m,s.id,k.id);return h("td",{class:"n"},h("button",{class:"numb"+(v?"":" zero"),"data-c":k.id,style:kvar(k),"aria-label":`${k.name} for ${full(s)}: ${v}. Change`,onclick:()=>studentSheet(s.id,U.period,[k.id])},String(v)))}))))))));
+        cats().map(k=>{const v=tot(m,s.id,k.id);return h("td",{class:"n"},h("button",{class:"numb"+(v?"":" zero"),"data-c":k.id,style:kvar(k),"aria-label":`${k.name} for ${full(s)}: ${v}. Change`,onclick:()=>studentSheet(s.id,U.period,[k.id])},String(v)))}),U.showNotes&&[D.traits.map(t=>h("td",{class:"mid"},boxCell(s,t))),h("td",{},avoidCell(c,s))]))))),U.showNotes&&boxLabels()));
 }
 const sortSelect=withCats=>h("select",{"aria-label":"Sort by",onchange:e=>{U.sort=e.target.value;saveU();render()}},opt("first","Sort by first name",U.sort),opt("last","Sort by last name",U.sort),opt("num","Sort by number",U.sort),withCats&&cats().map(k=>opt(k.id,"Sort by "+k.name,U.sort)));
 
@@ -879,6 +931,80 @@ addEventListener("pointerup",v=>{
 });
 addEventListener("pointercancel",v=>{if(drag&&v.pointerId===drag.p)endDrag()});
 addEventListener("blur",endDrag);
+/* ---------- notifications ----------
+   Worked out from the points themselves, so undoing a point also undoes its
+   notification. D.seen remembers which ones were removed by hand. */
+const phrase=list=>{const n={};list.forEach(e=>n[e.n]=(n[e.n]||0)+1);return Object.entries(n).sort((a,b)=>b[1]-a[1]).map(([t,x])=>t+" "+x).join(", ")};
+function alerts(){
+  const m={},kinds=Object.fromEntries(cats().filter(k=>k.alert).map(k=>[k.id,k])),on=[],off=[];
+  for(const e of E.values())if(kinds[e.c])(m[e.u+"|"+e.s+"|"+e.c]??=[]).push(e);
+  for(const key in m){
+    const list=m[key],k=kinds[list[0].c],n=Math.floor(list.length/k.alert);if(!n)continue;
+    const c=D.classes.find(x=>x.id===list[0].k),s=c&&c.students.find(x=>x.id===list[0].s&&!x.removed),u=c&&c.units.find(x=>x.id===list[0].u);if(!s||!u)continue;
+    const seen=D.seen[key],a={key,k,n,c,s,u,list,t:Math.max(...list.map(e=>e.t)),seen};(seen&&seen.n>=n?off:on).push(a);
+  }
+  const by=(a,b)=>b.t-a.t;return{on:on.sort(by),off:off.sort((a,b)=>b.seen.t-a.seen.t)};
+}
+const BELL='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 16 6 10M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>';
+function bellCount(pop){
+  const n=alerts().on.length;
+  document.querySelectorAll(".bn").forEach(e=>{e.textContent=n;e.hidden=!n;if(pop)move(e,[{scale:1},{scale:1.8},{scale:1}],{duration:500})});
+  const b=$("#bell");if(b){b.setAttribute("aria-label",n?plural(n,"notification"):"Notifications");if(pop)move(b.firstElementChild,[{rotate:"0deg"},{rotate:"18deg"},{rotate:"-14deg"},{rotate:"8deg"},{rotate:"0deg"}],{duration:600})}
+  return n;
+}
+const everything=a=>cats().map(k=>{const l=events(a.c).filter(e=>e.s===a.s.id&&e.u===a.u.id&&e.c===k.id);return{k,l}}).filter(x=>x.l.length);
+function alertsView(){
+  const{on,off}=alerts();
+  const card=a=>{const all=everything(a);return h("div",{class:"alert",style:kvar(a.k)},
+    h("div",{class:"ahead"},h("b",{},full(a.s)),h("span",{class:"soft"},a.c.name+", "+a.u.name)),
+    h("p",{class:"acount"},`${a.k.name}: ${plural(a.list.length,"time")} in ${a.u.name}`),
+    h("table",{},all.map(({k,l})=>h("tr",{style:kvar(k)},h("td",{},h("span",{class:"chipn"},k.name,h("b",{},String(l.length)))),h("td",{},phrase(l))))),
+    h("div",{class:"row",style:"margin:12px 0 0"},h("button",{class:"btn main",onclick:()=>{D.seen[a.key]={n:a.n,t:Date.now()};saveD();render();say("Removed the notification for "+full(a.s))}},"Done, remove"),
+      h("button",{class:"btn",onclick:()=>copyText([full(a.s),a.c.name+", "+a.u.name,...all.map(({k,l})=>`${k.name} (${l.length}): ${phrase(l)}`)].join("\n"))},"Copy for email")))};
+  return h("div",{class:"page"},
+    panel("Notifications","pink",h("p",{},on.length?"Each one stays here until you remove it, even after a new unit starts.":"Nothing waiting. A student shows up here each time they reach the number set for a category."),
+      h("p",{class:"soft"},cats().filter(k=>k.alert).map(k=>`${k.name}: every ${k.alert}`).join(". ")+(cats().some(k=>k.alert)?". ":"")+"Change this in Setup, under Point types."),h("div",{class:"alerts"},on.map(card))),
+    off.length?panel("Removed","lilac",h("table",{},h("tr",{},h("th",{},"Student"),h("th",{},"For"),h("th",{},"Removed on"),h("th",{},"")),off.slice(0,60).map(a=>h("tr",{},h("td",{},full(a.s)+", "+a.c.name),h("td",{},`${a.k.name}, ${plural(a.list.length,"time")} in ${a.u.name}`),h("td",{},new Date(a.seen.t).toLocaleDateString(undefined,{month:"short",day:"numeric"})),
+      h("td",{class:"n"},h("button",{class:"btn",onclick:()=>{delete D.seen[a.key];saveD();render()}},"Bring back")))))):null);
+}
+async function copyText(t){try{await navigator.clipboard.writeText(t);say("Copied. Paste it into your email.")}catch{const a=h("textarea",{rows:7,style:"width:100%;font:inherit;padding:8px"});a.value=t;openDlg("Copy this text",a,h("div",{class:"row",style:"margin-top:12px"},done()));a.select()}}
+
+/* ---------- role symbols ---------- */
+const ICONS={crown:"M4 18h16M4 14.5 3 7l5 3.5L12 5l4 5.5L21 7l-1 7.5z",book:"M12 6.5C10 5 7 4.500 3.500 5v13c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500v13",bulb:"M9.500 17.500h5M10.500 21h3M9.500 17.500c0-2.500-3.500-4-3.500-8a6 6 0 0 1 12 0c0 4-3.500 5.500-3.500 8",check:"M4 12.500 9.500 18 20 6.500",clock:"M12 7v5l3.500 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0",voice:"M4 10v4h3.500l8 4.500v-13l-8 4.500zM19 9.500c1 1.500 1 3.500 0 5",pencil:"M4 20l1-4.500L16.500 4 20 7.500 8.500 19zM14 6.500 17.500 10",search:"M15.500 15.500 21 21M17.500 10.500a7 7 0 1 1-14 0 7 7 0 0 1 14 0",flag:"M5.500 21V4h13l-3 4.500 3 4.500h-13",heart:"M12 20C5 15 3.500 12 3.500 9A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 8.500 2c0 3-1.500 6-8.500 11",box:"M4 8l8-4 8 4v8.500l-8 4-8-4zM4 8l8 4 8-4M12 12v8",star:"M12 3.500l2.600 5.500 6 .8-4.400 4.200 1.100 6L12 17l-5.300 3 1.100-6L3.400 9.800l6-.8z"};
+const icon=n=>{const s=S("svg",{viewBox:"0 0 24 24",class:"ico","aria-hidden":"true"},S("path",{d:ICONS[n]||ICONS.star,fill:"none",stroke:"currentColor","stroke-width":2.6,"stroke-linecap":"round","stroke-linejoin":"round"}));return s};
+function iconDlg(r){openDlg("Symbol for "+r.name,h("div",{class:"icons"},Object.keys(ICONS).map(n=>h("button",{class:"btn","aria-label":n,"aria-pressed":String(r.icon===n),onclick:()=>{closeDlg();change("Changed the symbol for "+r.name,()=>r.icon=n)}},icon(n)))),h("div",{class:"row",style:"margin:14px 0 0"},h("button",{class:"btn",onclick:closeDlg},"Cancel")))}
+
+/* ---------- list view: boxes and "avoid sitting near" ---------- */
+const hasTrait=(s,t)=>(s.traits||[]).includes(t);
+const apartOf=(c,s)=>roster(c).filter(o=>o!==s&&((s.apart||[]).includes(o.id)||(o.apart||[]).includes(s.id)));
+let popT=0;
+function hidePop(){clearTimeout(popT);document.querySelectorAll(".pop").forEach(e=>e.remove())}
+const hidePopSoon=()=>{clearTimeout(popT);popT=setTimeout(hidePop,220)};
+function showPop(at,...kids){
+  hidePop();const p=h("div",{class:"pop",onpointerenter:()=>clearTimeout(popT),onpointerleave:e=>{if(e.pointerType==="mouse"&&!at.matches("input"))hidePopSoon()}},...kids),r=at.getBoundingClientRect();
+  document.body.append(p);p.style.left=Math.max(6,Math.min(r.left,innerWidth-p.offsetWidth-6))+"px";
+  p.style.top=(r.bottom+p.offsetHeight+6>innerHeight?Math.max(6,r.top-p.offsetHeight-3):r.bottom+3)+"px";
+  move(p,[{opacity:0,transform:"translateY(-6px)"},{opacity:1,transform:"none"}],{duration:120});
+}
+addEventListener("pointerdown",e=>{if(!e.target.closest?.(".pop,.avoid"))hidePop()});
+addEventListener("scroll",hidePop,true);
+function avoidCell(c,s){
+  const now=apartOf(c,s).sort(sorters.last);
+  const add=o=>{hidePop();change(`${full(s)} avoids ${full(o)}`,()=>s.apart=[...(s.apart||[]),o.id]);$(`[data-av="${s.id}"]`)?.focus({preventScroll:true})};
+  const drop=o=>{hidePop();change(`${full(s)} no longer avoids ${full(o)}`,()=>{s.apart=(s.apart||[]).filter(x=>x!==o.id);o.apart=(o.apart||[]).filter(x=>x!==s.id)})};
+  const find=v=>{const q=v.trim().toLowerCase();if(!q)return[];const at=o=>Math.min(...[full(o),o.last,o.last+", "+o.first].map(t=>{const i=t.toLowerCase().indexOf(q);return i<0?99:i}));
+    return roster(c).filter(o=>o!==s&&!now.includes(o)&&at(o)<99).sort((a,b)=>at(a)-at(b)||sorters.first(a,b)).slice(0,6)};
+  const i=h("input",{class:"avin",placeholder:"Type a name","data-av":s.id,autocomplete:"off",autocapitalize:"words",spellcheck:"false","aria-label":"Avoid sitting near, for "+full(s),
+    oninput:()=>{const l=find(i.value);if(!i.value.trim())hidePop();else showPop(i,l.length?l.map(o=>h("button",{onpointerdown:e=>e.preventDefault(),onclick:()=>add(o)},full(o))):h("span",{},"No match in "+c.name))},
+    onblur:hidePopSoon,onkeydown:e=>{if(e.key==="Enter"){const o=find(i.value)[0];if(o)add(o)}else if(e.key==="Escape"){i.value="";hidePop()}}});
+  const list=()=>showPop(b,now.map(o=>h("div",{class:"prow"},full(o),h("button",{"aria-label":"Remove "+full(o),onclick:()=>drop(o)},"\u00d7"))));
+  const b=now.length?h("button",{class:"avn","aria-label":full(s)+" avoids "+now.map(full).join(", "),onpointerenter:e=>e.pointerType==="mouse"&&list(),onpointerleave:e=>e.pointerType==="mouse"&&hidePopSoon(),onclick:list},now.length+" \u25be"):null;
+  return h("div",{class:"avoid"},i,b);
+}
+const boxCell=(s,t)=>h("button",{class:"mark","aria-pressed":String(hasTrait(s,t.id)),"aria-label":t.name+": "+full(s),onclick:()=>change(full(s)+": "+t.name+(hasTrait(s,t.id)?" off":" on"),()=>s.traits=hasTrait(s,t.id)?s.traits.filter(x=>x!==t.id):[...(s.traits||[]),t.id])},hasTrait(s,t.id)?"\u2713":"");
+const boxLabels=()=>h("details",{style:"margin-top:16px"},h("summary",{},"Change the box names"),D.traits.map(t=>h("div",{class:"row"},edit(t.name,"Box name",v=>v&&change("Renamed a box",()=>t.name=v)),h("button",{class:"btn danger",onclick:()=>change("Removed "+t.name,()=>D.traits=D.traits.filter(x=>x!==t))},"Remove"))),
+  h("div",{class:"row"},h("button",{class:"btn",onclick:()=>change("Added a box",()=>D.traits.push({id:uid(),name:"New box"}))},"Add a box")));
+
 /* ---------- group names and roles ---------- */
 let tray="points",arm=null;
 /* a name belongs to a table, so it is kept on the seats that make up the group */
@@ -895,7 +1021,6 @@ function nameGroup(n){
   openDlg("Name group "+n,h("div",{class:"row"},i,h("button",{class:"btn main",onclick:save},"Save name"),h("button",{class:"btn",onclick:closeDlg},"Cancel")),h("p",{class:"soft"},"The name stays with this table. Leave it blank to remove it."));i.focus();
 }
 const roleOf=(c,id)=>D.roles.find(r=>r.id===(c.roles||{})[id]);
-function short(r){let n=2;while(n<5&&D.roles.some(o=>o!==r&&o.name.slice(0,n).toLowerCase()===r.name.slice(0,n).toLowerCase()))n++;return r.name.slice(0,n)}
 /* one of each role per group; a newcomer gives way to whoever already had it */
 function tidyRoles(c){
   c.roles??={};c.names??={};const keep={};
@@ -934,7 +1059,7 @@ function roleTray(){
   const c=cls(),G=groups(c).many,g=sel&&sel.key[0]==="g"?G.find(x=>"g"+x.n===sel.key):null,list=g?[g]:G,on=g?"group "+g.n:"all groups";
   const act=(t,did,fn)=>h("button",{class:"act",onclick:()=>change(did+" roles for "+on,()=>fn(c,list))},t);
   return h("div",{class:"types roles"},D.roles.map(r=>{
-    const b=h("button",{class:"rchip"+(arm===r.id?" last":"")},r.name);
+    const b=h("button",{class:"rchip"+(arm===r.id?" last":"")},icon(r.icon),r.name);
     b.addEventListener("pointerdown",e=>startDrag(e,{name:r.name,role:true,find:v=>under(v,".desk"),drop:t=>setRole(t.dataset.s,r.id),
       tap:()=>{if(sel&&sel.key[0]==="s"){setRole(sel.ids[0],r.id);return}arm=arm===r.id?null:r.id;renderStrip()}}));
     return b}),
@@ -943,29 +1068,8 @@ function roleTray(){
 function roleSection(){
   return panel("Group roles","lemon",h("p",{},"Shared by all periods. Give them out on the chart, under the Roles tab. In a small group, the roles at the top of this list are given first."),
     D.roles.map(r=>{const k=h("input",{type:"checkbox",onchange:e=>change("Changed role",()=>r.lead=e.target.checked)});k.checked=!!r.lead;
-      return h("div",{class:"row"},edit(r.name,"Role name",v=>v&&change("Renamed role",()=>r.name=v)),h("label",{class:"opt",style:"padding:0"},k,"Highlight on chart"),h("button",{class:"btn danger",onclick:()=>change("Removed "+r.name,()=>D.roles=D.roles.filter(x=>x!==r))},"Remove"))}),
-    h("button",{class:"btn",onclick:()=>change("Added a role",()=>D.roles.push({id:uid(),name:"New role"}))},"Add a role"));
-}
-
-/* ---------- seating notes: private marks used when seats are shuffled ---------- */
-const hasTrait=(s,t)=>(s.traits||[]).includes(t);
-const apartOf=(c,s)=>roster(c).filter(o=>o!==s&&((s.apart||[]).includes(o.id)||(o.apart||[]).includes(s.id)));
-function apartDlg(id){
-  const c=cls(),s=c.students.find(x=>x.id===id),now=new Set(apartOf(c,s).map(o=>o.id));
-  openDlg("Keep apart from "+full(s),h("p",{class:"soft"},"This works both ways, so you only need to mark it for one of them."),
-    h("div",{class:"pickgrid"},roster(c).filter(o=>o!==s).sort(sorters[U.sort]||sorters.last).map(o=>{const k=h("input",{type:"checkbox",onchange:e=>e.target.checked?now.add(o.id):now.delete(o.id)});k.checked=now.has(o.id);return h("label",{class:"opt"},k,full(o))})),
-    h("div",{class:"row",style:"margin:14px 0 0"},h("button",{class:"btn main",onclick:()=>{closeDlg();change("Changed who sits apart from "+full(s),()=>{
-      roster(c).forEach(o=>{if(o!==s&&o.apart)o.apart=o.apart.filter(x=>x!==id)});s.apart=[...now]})}},"Save"),h("button",{class:"btn",onclick:closeDlg},"Cancel")));
-}
-function notesView(){
-  const c=cls(),l=roster().sort(sorters[U.sort]||sorters.last);
-  return [h("p",{},"These marks are used when you shuffle seats. They never show on the chart, and they are left out of exports and numbers-only backups. Avoid opening this page while projecting."),
-    h("div",{class:"scroll"},h("table",{class:"notesT"},h("tr",{},h("th",{},"No."),h("th",{},"Student"),D.traits.map(t=>h("th",{class:"mid"},t.name)),h("th",{},"Keep apart from")),
-      l.map(s=>h("tr",{},h("td",{},s.num),h("td",{},h("b",{},U.sort==="last"&&s.last?s.last+", "+s.first:full(s))),
-        D.traits.map(t=>h("td",{class:"mid"},h("button",{class:"mark","aria-pressed":String(hasTrait(s,t.id)),"aria-label":t.name+": "+full(s),onclick:()=>change(full(s)+": "+t.name+(hasTrait(s,t.id)?" off":" on"),()=>s.traits=hasTrait(s,t.id)?s.traits.filter(x=>x!==t.id):[...(s.traits||[]),t.id])},hasTrait(s,t.id)?"\u2713":""))),
-        h("td",{},h("button",{class:"btn apart",onclick:()=>apartDlg(s.id)},apartOf(c,s).map(full).join(", ")||"Add")))))),
-    h("details",{style:"margin-top:16px"},h("summary",{},"Change these labels"),D.traits.map(t=>h("div",{class:"row"},edit(t.name,"Label",v=>v&&change("Renamed label",()=>t.name=v)),h("button",{class:"btn danger",onclick:()=>change("Removed "+t.name,()=>D.traits=D.traits.filter(x=>x!==t))},"Remove"))),
-      h("div",{class:"row"},h("button",{class:"btn",onclick:()=>change("Added a label",()=>D.traits.push({id:uid(),name:"New label"}))},"Add a label")))];
+      return h("div",{class:"row"},h("button",{class:"btn","aria-label":"Change the symbol for "+r.name,onclick:()=>iconDlg(r)},icon(r.icon)),edit(r.name,"Role name",v=>v&&change("Renamed role",()=>r.name=v)),h("label",{class:"opt",style:"padding:0"},k,"Highlight on chart"),h("button",{class:"btn danger",onclick:()=>change("Removed "+r.name,()=>D.roles=D.roles.filter(x=>x!==r))},"Remove"))}),
+    h("button",{class:"btn",onclick:()=>change("Added a role",()=>D.roles.push({id:uid(),name:"New role",icon:"star"}))},"Add a role"));
 }
 
 /* ---------- shuffling seats with rules ---------- */
@@ -975,32 +1079,41 @@ function mixSeats(){
   const c=cls(),o=U.mix,keep=o.layout==="keep";
   /* who has already shared a table: each past unit's default seats, plus the seats right now */
   const past={},pair=(a,b)=>a<b?a+b:b+a;
-  const remember=st=>groups({students:st}).many.forEach(g=>g.list.forEach((a,i)=>g.list.slice(i+1).forEach(b=>{const k=pair(a.id,b.id);past[k]=(past[k]||0)+1})));
-  remember(c.students);
-  c.units.slice(0,-1).forEach(u=>u.def&&remember(c.students.map(s=>({...s,r:u.def.at[s.id]?.[0]??null,c:u.def.at[s.id]?.[1]??null}))));
+  const remember=(st,solo)=>groups({students:st,solo}).many.filter(g=>g.list.length<9).forEach(g=>g.list.forEach((a,i)=>g.list.slice(i+1).forEach(b=>{const k=pair(a.id,b.id);past[k]=(past[k]||0)+1})));
+  remember(c.students,c.solo);
+  c.units.slice(0,-1).forEach(u=>u.def&&remember(c.students.map(s=>({...s,r:u.def.at[s.id]?.[0]??null,c:u.def.at[s.id]?.[1]??null})),u.def.solo));
   let out=null;
   change("Shuffled the seats",()=>{
     const had=Object.keys(c.roles||{}).length>0;let l=roster(c),cells;
     if(keep){l=l.filter(s=>s.r!=null);cells=l.map(s=>[s.r,s.c])}
-    else{cells=layPods(c,l.length,+o.layout).flat();c.names={}}
+    else cells=layCells(c,l.length,o.layout,+o.size);
     l=shuffle(l);c.students.forEach(s=>s.r=s.c=null);l=l.slice(0,cells.length);
     const put=order=>order.forEach((x,i)=>{l[x].r=cells[i][0];l[x].c=cells[i][1]});
     put(l.map((_,i)=>i));
     const G=groups(c).many,of=cells.map(([r,k])=>G.findIndex(g=>g.list.some(s=>s.r===r&&s.c===k)));let solo=G.length;of.forEach((g,i)=>{if(g<0)of[i]=solo++});
     const seats=Array.from({length:solo},()=>[]);of.forEach((g,i)=>seats[g].push(i));
     const near=seats.map(a=>seats.map(b=>a!==b&&nextTo(a.map(i=>cells[i]),b.map(i=>cells[i]))));
+    /* desks that touch without being in the same group count as sitting together */
+    const tight=seats.map(a=>seats.map(b=>a!==b&&a.some(i=>b.some(j=>Math.abs(cells[i][0]-cells[j][0])<2&&Math.abs(cells[i][1]-cells[j][1])<2))));
     const N=l.length,at=Object.fromEntries(l.map((s,i)=>[s.id,i])),apart=[];
     if(o.apart)l.forEach((s,i)=>apartOf(c,s).forEach(x=>{const j=at[x.id];if(j>i)apart.push([i,j])}));
     const P=l.map(a=>l.map(b=>o.mixup?past[pair(a.id,b.id)]||0:0));
-    const T=D.traits.filter(t=>o.traits[t.id]).map(t=>{const has=l.map(s=>hasTrait(s,t.id)?1:0),n=sum(has,x=>x);return{t,has,n,lo:Math.floor(n/G.length),hi:Math.ceil(n/G.length)}});
-    const m=totals(balSpan(c),c),val=l.map(s=>tot(m,s.id,o.cat)),mean=sum(val,v=>v)/Math.max(1,N),vr=sum(val,v=>(v-mean)**2)/Math.max(1,N);
+    const mode=G.length>1?o.mode:"none",marks=o.by==="marks",lvl=t=>t.id==="high"||t.id==="low";
+    const T=G.length?D.traits.filter(t=>lvl(t)&&o.mode!=="none"?mode==="mixed"&&marks:o.traits[t.id]).map(t=>{const has=l.map(s=>hasTrait(s,t.id)?1:0),n=sum(has,x=>x);return{t,has,n,lo:Math.floor(n/G.length),hi:Math.ceil(n/G.length)}}):[];
+    const m=totals(balSpan(c),c),val=l.map(s=>marks?(hasTrait(s,"high")?1:0)-(hasTrait(s,"low")?1:0):tot(m,s.id,o.cat)),mean=sum(val,v=>v)/Math.max(1,N),vr=sum(val,v=>(v-mean)**2)/Math.max(1,N);
+    /* hybrid: 1 = high, -1 = struggling, 0 = middle. By points, that is the top and bottom third of the class */
+    const third=[...val].sort((x,y)=>x-y),lowCut=third[Math.floor(N/3)-1]??-Infinity,topCut=third[N-Math.floor(N/3)]??Infinity;
+    const tier=val.map(v=>marks?v:v>=topCut&&v>lowCut?1:v<=lowCut&&v<topCut?-1:0);
+    const both=S=>S.some(t=>t>0)&&S.some(t=>t<0);
     const cost=q=>{ // q[seat] = student
       let x=0;const g=[];for(let i=0;i<N;i++)g[q[i]]=of[i];
-      for(const[a,b]of apart){if(g[a]===g[b])x+=1000;else if(o.near==="next"&&near[g[a]][g[b]])x+=300}
+      for(const[a,b]of apart){if(g[a]===g[b]||tight[g[a]][g[b]])x+=1000;else if(o.near==="next"&&near[g[a]][g[b]])x+=300}
       for(let k=0;k<G.length;k++){const S=seats[k];
         for(const t of T){let n=0;for(const i of S)n+=t.has[q[i]];const d=n<t.lo?t.lo-n:n>t.hi?n-t.hi:0;x+=80*d*d}
         if(o.mixup)for(let i=0;i<S.length;i++)for(let j=i+1;j<S.length;j++)x+=12*P[q[S[i]]][q[S[j]]];
-        if(o.bal&&vr){let v=0;for(const i of S)v+=val[q[i]];v=v/S.length-mean;x+=6*v*v*S.length/vr}
+        if(mode==="hybrid"){let a=0,b=0;for(const i of S){const t=tier[q[i]];if(t>0)a++;else if(t<0)b++}x+=400*Math.min(a,b)+6*(a*a+b*b)}
+        else if(mode!=="none"&&vr&&S.length){let v=0,w=0;for(const i of S)v+=val[q[i]];v/=S.length;for(const i of S)w+=(val[q[i]]-v)**2;w/=S.length;
+          x+=mode==="similar"?45*S.length*w/vr:25*S.length*(v-mean)**2/vr+8*Math.abs(w-vr)/vr}
       }
       return x;
     };
@@ -1016,11 +1129,18 @@ function mixSeats(){
     }
     put(best);c.roles={};if(had)deal(c,groups(c).many);
     const g={};best.forEach((s,i)=>g[s]=of[i]);
-    const close=apart.filter(([a,b])=>g[a]===g[b]||(o.near==="next"&&near[g[a]][g[b]])),lines=[],L=(ok,t)=>lines.push([ok,t]);
+    const close=apart.filter(([a,b])=>g[a]===g[b]||tight[g[a]][g[b]]||(o.near==="next"&&near[g[a]][g[b]])),lines=[],L=(ok,t)=>lines.push([ok,t]);
     if(o.apart)apart.length?L(!close.length,close.length?`${close.length} of ${plural(apart.length,"keep-apart pair")} still too close`:`${apart.length===1?"The keep-apart pair is":"All "+apart.length+" keep-apart pairs are"} separated`):L(true,"No keep-apart pairs to separate");
     T.forEach(t=>{const n=seats.slice(0,G.length).filter(S=>S.some(i=>t.has[best[i]])).length;L(n>=Math.min(t.n,G.length)&&t.n>0,!t.n?`${t.t.name}: nobody is marked yet`:n===G.length?`${t.t.name}: every group has one`:`${t.t.name}: ${n} of ${G.length} groups have one (${t.n} marked)`)});
-    if(o.mixup){let n=0;seats.slice(0,G.length).forEach(S=>S.forEach((i,k)=>S.slice(k+1).forEach(j=>{if(P[best[i]][best[j]])n++})));L(!n,n?plural(n,"pair")+" sat together before":"Nobody is with an earlier groupmate")}
-    if(o.bal){const av=seats.slice(0,G.length).map(S=>sum(S,i=>val[best[i]])/S.length);L(true,vr?`Group averages run from ${Math.min(...av).toFixed(1)} to ${Math.max(...av).toFixed(1)} points per student`:"No points to balance in that unit yet")}
+    if(o.mixup&&G.length){let n=0;seats.slice(0,G.length).forEach(S=>S.forEach((i,k)=>S.slice(k+1).forEach(j=>{if(P[best[i]][best[j]])n++})));L(!n,n?plural(n,"pair")+" sat together before":"Nobody is with an earlier groupmate")}
+    if(!G.length&&(o.mode!=="none"||o.mixup))L(true,"This layout has no groups, so group rules were skipped");
+    if(mode!=="none"){
+      const S=seats.slice(0,G.length),av=S.map(x=>sum(x,i=>val[best[i]])/x.length),nums=G.map(x=>x.n),same=S.filter(x=>new Set(x.map(i=>val[best[i]])).size===1).length;
+      if(!vr)L(false,marks?"Nobody is marked High achiever or Struggling yet":"No points to sort by in that unit yet");
+      else if(mode==="hybrid"){const bad=nums.filter((_,k)=>both(S[k].map(i=>tier[best[i]])));L(!bad.length,bad.length?`High and struggling students are still together in ${bad.length===1?"group":"groups"} ${bad.join(", ")}`:"No group has both a high and a struggling student")}
+      else if(mode==="similar")L(true,marks?`${same} of ${G.length} groups are all one level`:`Similar levels: group averages run from ${Math.min(...av).toFixed(1)} to ${Math.max(...av).toFixed(1)} points`);
+      else if(!marks)L(true,`Mixed levels: group averages run from ${Math.min(...av).toFixed(1)} to ${Math.max(...av).toFixed(1)} points`);
+    }
     out={lines,close:close.map(([a,b])=>full(l[a])+" and "+full(l[b])),c:c.id};
   });
   out.sig=JSON.stringify(snap(c).at);mixNote=out;render();
@@ -1030,19 +1150,25 @@ function mixSeats(){
 function balSpan(c){const v=U.mix.span,u=c.units;if(v==="all")return"all";const x=u.find(y=>y.id===v)||u[u.length-2]||u[u.length-1];return x===unit(c)?"unit":"past:"+x.id}
 function mixPanel(c){
   const o=U.mix,seated=roster(c).some(s=>s.r!=null),n=t=>roster(c).filter(s=>hasTrait(s,t.id)).length,pairs=sum(roster(c),s=>apartOf(c,s).length)/2;
-  if(o.layout==="keep"&&!seated)o.layout="4";if(!cats().some(k=>k.id===o.cat))o.cat=cat().id;
+  if(o.layout==="keep"?!seated:!FORMS.some(f=>f[0]===o.layout))o.layout="tables";if(!cats().some(k=>k.id===o.cat))o.cat=cat().id;
+  if(o.layout==="tables"&&!+o.size)o.size="4";
   const ck=(on,set,...t)=>{const i=h("input",{type:"checkbox",onchange:e=>{set(e.target.checked);saveU()}});i.checked=!!on;return h("label",{class:"opt"},i,h("span",{},...t))};
-  const se=(k,label,list,cur=o[k])=>h("select",{"aria-label":label,onchange:e=>{o[k]=e.target.value;saveU()}},list.map(([v,t])=>opt(v,t,cur)));
+  const se=(k,label,list,cur=o[k])=>h("select",{"aria-label":label,onchange:e=>{o[k]=e.target.value;saveU();render()}},list.map(([v,t])=>opt(v,t,cur)));
   const span=balSpan(c),cur=span==="all"?"all":span==="unit"?unit(c).id:span.slice(5),note=mixNote&&mixNote.c===c.id&&mixNote.sig===JSON.stringify(snap(c).at)?mixNote:null;
-  return panel("Shuffle seats","mint",
-    h("div",{class:"row"},se("layout","Layout",[...(seated?[["keep","Keep the desks where they are"]]:[]),...[2,3,4,6].map(x=>[String(x),"New layout, groups of "+x])])),
-    D.traits.map(t=>ck(o.traits[t.id],v=>o.traits[t.id]=v,h("b",{},t.name),": put one in each group ",h("span",{class:"soft"},`(${n(t)} marked)`))),
-    ck(o.apart,v=>o.apart=v,h("b",{},"Keep-apart students"),": separate them ",h("span",{class:"soft"},`(${plural(pairs,"pair")})`)),
+  return panel("Arrange the room","mint",
+    h("h3",{},"Room layout"),
+    h("div",{class:"row"},se("layout","Layout",[...(seated?[["keep","Keep the desks where they are"]]:[]),...FORMS]),
+      o.layout!=="keep"&&o.layout!=="socratic"&&se("size","Group size",[...(o.layout==="tables"?[]:[["0","No groups"]]),...[2,3,4,5,6].map(x=>[String(x),"Groups of "+x])])),
+    h("h3",{},"Group levels"),
+    h("div",{class:"row"},se("mode","Group levels",[["mixed","Heterogeneous: mixed levels in every group"],["similar","Homogeneous: similar levels together"],["hybrid","Hybrid: high and struggling never in the same group"],["none","Don't sort by level"]])),
+    o.mode!=="none"&&h("div",{class:"row"},"Levels from",se("by","Levels from",[["marks",`High achiever and Struggling boxes (${n({id:"high"})} and ${n({id:"low"})} marked)`],["points","Points earned"]])),
+    o.mode!=="none"&&o.by==="points"&&h("div",{class:"row"},se("cat","Category",cats().map(k=>[k.id,k.name])),"from",se("span","Unit",[...[...c.units].reverse().map(u=>[u.id,u.name+(u===unit(c)?" (current)":"")]),["all","All time"]],cur)),
+    h("h3",{},"Also"),
+    D.traits.filter(t=>o.mode==="none"||!["high","low"].includes(t.id)).map(t=>ck(o.traits[t.id],v=>o.traits[t.id]=v,h("b",{},t.name),": put one in each group ",h("span",{class:"soft"},`(${n(t)} marked)`))),
+    ck(o.apart,v=>o.apart=v,h("b",{},"Avoid sitting near"),": keep these students apart ",h("span",{class:"soft"},`(${plural(pairs,"pair")})`)),
     h("div",{class:"row sub"},se("near","How far apart",[["next","Not at the same or a neighboring table"],["same","Not at the same table"]])),
     ck(o.mixup,v=>o.mixup=v,h("b",{},"New groupmates"),": avoid people who sat together now or in earlier units"),
-    ck(o.bal,v=>o.bal=v,h("b",{},"Balance points"),": give every group a similar average"),
-    h("div",{class:"row sub"},se("cat","Category to balance",cats().map(k=>[k.id,k.name])),"from",se("span","Unit to balance",[...[...c.units].reverse().map(u=>[u.id,u.name+(u===unit(c)?" (current)":"")]),["all","All time"]],cur)),
-    h("div",{class:"row"},h("button",{class:"btn main",onclick:mixSeats},"Shuffle seats"),h("button",{class:"btn",onclick:()=>{U.listMode="notes";go("list")}},"Mark students")),
+    h("div",{class:"row"},h("button",{class:"btn main",onclick:mixSeats},"Shuffle seats"),h("button",{class:"btn",onclick:()=>{U.showNotes=true;go("list")}},"Mark students"),h("span",{class:"gapx"}),se("order","Order",[["last","By last name"],["num","By number"]]),h("button",{class:"btn",onclick:()=>{if(o.layout==="keep"){say("Choose a layout first.");return}autoSeat(+o.size,o.order,o.layout)}},"Place in order")),
     note?h("div",{class:"report"},note.lines.map(([ok,t])=>h("div",{class:ok?"ok":"no"},t)),note.close.length?h("button",{class:"btn",onclick:()=>openDlg("Still too close",note.close.map(t=>h("p",{},t)),h("p",{class:"soft"},"Shuffle again, or drag one of them to another seat."),done())},"See who"):null):h("p",{class:"soft"},"Every shuffle is different. If the rules can't all be met, you'll see which ones weren't."));
 }
 
@@ -1052,7 +1178,7 @@ function seatsView(){
   const grid=h("div",{class:"seatgrid",style:`grid-template-columns:repeat(${c.cols},minmax(0,1fr))`});
   for(let r=0;r<c.rows;r++)for(let k=0;k<c.cols;k++){const s=at[r+","+k];
     grid.append(h("div",{class:"cell","data-cell":r+","+k,onclick:()=>{if(seatSel&&!s){const id=seatSel;seatSel=null;place(id,[r,k])}}},s&&chip(s,nm)))}
-  const gs=h("select",{"aria-label":"Group size"},[2,3,4,6].map(n=>opt(String(n),"Groups of "+n,"4"))),order=h("select",{"aria-label":"Order"},opt("last","By last name","last"),opt("num","By number",""));
+  const sb=h("input",{type:"checkbox",onchange:e=>change("Changed how groups work",()=>c.solo=!e.target.checked)});sb.checked=!c.solo;const ckSolo=h("label",{class:"opt"},sb,"Desks that touch make a group");
   const past=c.units.filter(x=>x!==u&&x.def),from=h("select",{"aria-label":"Unit to copy"},[...past].reverse().map(x=>opt(x.id,x.name,"")));
   return h("div",{class:"page"+(c.temp?" temp":"")},
     c.temp?panel("Today's seats only","lemon",h("p",{},`Moves you make now are temporary. The ${u.name} default comes back by itself tomorrow.`),
@@ -1060,23 +1186,67 @@ function seatsView(){
       :panel("Default seats for "+u.name,"sky",h("p",{},`Moves you make here are saved as the default for ${u.name}.`),h("div",{class:"row"},h("button",{class:"btn main",onclick:startTemp},"Change seats just for today"))),
     panel("Seating grid",c.temp?"lemon":"sky",h("div",{class:"row"},size("rows","Rows"),size("cols","Columns")),
       h("p",{class:"soft"},"Drag a name to a seat, or tap a name and then a seat. Dropping on a taken seat swaps the two. Leave an empty row or column between groups."),
-      grid,h("h3",{},"Not seated"),h("div",{class:"tray"},l.filter(s=>s.r==null).map(s=>chip(s,nm)))),
+      ckSolo,grid,h("div",{class:"front"},"Front"),h("h3",{},"Not seated"),h("div",{class:"tray"},l.filter(s=>s.r==null).map(s=>chip(s,nm)))),
     mixPanel(c),
-    panel("Other ways to fill seats","lilac",h("div",{class:"row"},gs,order,h("button",{class:"btn",onclick:()=>autoSeat(+gs.value,order.value)},"Place in order"),h("button",{class:"btn danger",onclick:()=>{seatSel=null;change("Cleared all seats",()=>c.students.forEach(s=>s.r=s.c=null))}},"Clear seats")),
+    panel("More","lilac",h("div",{class:"row"},h("button",{class:"btn danger",onclick:()=>{seatSel=null;change("Cleared all seats",()=>c.students.forEach(s=>s.r=s.c=null))}},"Clear seats")),
       past.length?h("div",{class:"row"},from,h("button",{class:"btn",onclick:()=>{const x=past.find(y=>y.id===from.value);change("Copied seats from "+x.name,()=>loadSeats(c,x.def))}},"Copy these seats")):null));
 }
-function autoSeat(n,order){const c=cls();change("Placed everyone in groups of "+n,()=>seatAll(c,n,order))}
-/* tables of n, kept within one seat of each other in size, with a gap between them */
-function layPods(c,total,n){
-  const[w,d]={2:[2,1],3:[3,1],4:[2,2],6:[3,2]}[n],pods=Math.max(1,Math.ceil(total/n));
-  const across=Math.max(1,Math.min(pods,Math.floor(21/(w+1)),Math.max(Math.ceil(Math.sqrt(pods*1.4*d/w)),Math.ceil(pods/Math.floor(21/(d+1))))));
-  c.cols=Math.min(20,across*(w+1)-1);c.rows=Math.min(20,Math.ceil(pods/across)*(d+1)-1);
-  const base=Math.floor(total/pods),more=total%pods;
-  return Array.from({length:pods},(_,p)=>Array.from({length:base+(p<more?1:0)},(_,q)=>[Math.floor(p/across)*(d+1)+Math.floor(q/w),(p%across)*(w+1)+q%w]).filter(([r,k])=>r<c.rows&&k<c.cols));
+/* ---------- room layouts ----------
+   Each layout returns seats in order and sets the grid size. Touching desks are
+   a group, so layouts with groups leave a gap between them. c.solo turns that off. */
+const FORMS=[["tables","Tables"],["rows","Traditional rows"],["u","U shape"],["circle","Circle"],["socratic","Socratic: inner and outer circle"]];
+const evenly=(total,n)=>{const p=Math.max(1,Math.ceil(total/n)),b=Math.floor(total/p),m=total%p;return Array.from({length:p},(_,i)=>b+(i<m?1:0))};
+const deskSize=(cols,rows,tags=0)=>Math.min(960/cols/1.25,(620-40*tags)/rows);
+function layPods(c,total,n,shape){
+  const[w,d]=shape||{2:[2,1],3:[3,1],4:[2,2],5:[3,2],6:[3,2]}[n],size=evenly(total,n),pods=size.length;let best=null;
+  for(let a=1;a<=pods;a++){const R=Math.ceil(pods/a);if(a*(w+1)-1>20||R*(d+1)-1>20)continue;const v=deskSize(a*w,R*d,R)-(a*R-pods)*1.5;if(!best||v>best.v)best={v,a,R}}
+  const a=best?best.a:Math.floor(21/(w+1)),R=best?best.R:Math.floor(21/(d+1));c.cols=a*(w+1)-1;c.rows=R*(d+1)-1;
+  return size.flatMap((k,p)=>Array.from({length:k},(_,q)=>{const ww=k===4&&w===3?2:w;return[Math.floor(p/a)*(d+1)+Math.floor(q/ww),(p%a)*(w+1)+q%ww]})).filter(([r])=>r<c.rows);
 }
-function seatAll(c,n,order){
-  const l=order==="rnd"?shuffle(roster(c)):roster(c).sort(sorters[order]),cells=layPods(c,l.length,n).flat(),had=Object.keys(c.roles||{}).length>0;
-  c.names={};c.roles={};c.students.forEach(s=>s.r=s.c=null);l.forEach((s,i)=>{if(cells[i])[s.r,s.c]=cells[i]});if(had)deal(c,groups(c).many);
+/* a loop with softened corners, starting and ending at the middle of the front */
+function loop(w,h,o=0){
+  const p=[],x1=o+w-1,y1=o+h-1,mid=o+Math.floor(w/2);
+  for(let x=mid;x>o;x--)p.push([y1,x]);for(let y=y1;y>o;y--)p.push([y,o]);for(let x=o;x<x1;x++)p.push([o,x]);for(let y=o;y<y1;y++)p.push([y,x1]);for(let x=x1;x>mid;x--)p.push([y1,x]);
+  return w<5||h<5?p:p.map(([y,x])=>(y===o||y===y1)&&(x===o||x===x1)?[y===o?y+1:y-1,x===o?x+1:x-1]:[y,x]);
+}
+/* left side, across the back, right side: open at the front */
+function horseshoe(w,h,o=0){
+  const p=[];for(let y=h-1;y>o;y--)p.push([y,o]);for(let x=o;x<w-o;x++)p.push([o,x]);for(let y=o+1;y<h;y++)p.push([y,w-1-o]);return p;
+}
+/* put runs of desks on a path, one empty seat between runs, centered on the back of the room */
+function along(paths,sizes,closed){
+  const out=[];let i=0;
+  for(const p of paths){
+    const room=p.length-(closed&&sizes.length>1?1:0),mine=[];let used=0;
+    while(i<sizes.length&&used+(mine.length?1:0)+sizes[i]<=room){used+=(mine.length?1:0)+sizes[i];mine.push(sizes[i++])}
+    let at=Math.floor((p.length-used)/2);for(const k of mine){out.push(...p.slice(at,at+k));at+=k+1}
+  }
+  return i<sizes.length?null:out;
+}
+function layCells(c,total,form,n){
+  c.names={};c.solo=form!=="tables"&&form!=="socratic"&&!n;
+  if(!total)return[];
+  if(form==="tables")return layPods(c,total,n||4);
+  if(form==="rows"){const cells=layPods(c,total,n||1,[n||1,1]);return cells.map(([r,k])=>[c.rows-1-r,k])}
+  let best=null;const inner=form==="socratic"?Math.max(1,Math.round(total*.4)):0,sizes=n?evenly(total,n):[total];
+  const test=(w,h,cells,less=0)=>{if(!cells)return;const v=deskSize(w,h)-less;if(!best||v>best.v)best={v,w,h,cells}};
+  for(let w=3;w<=20;w++)for(let h=3;h<=20;h++){
+    if(form==="u"){
+      const two=w>=7&&h>=4?[horseshoe(w,h),horseshoe(w,h,2)]:null;
+      if(n){test(w,h,along([horseshoe(w,h)],sizes));if(two)test(w,h,along(two,sizes),4)}
+      else{test(w,h,along([horseshoe(w,h)],sizes));if(two){const a=Math.min(total,two[0].length);if(total>a&&total-a<=two[1].length)test(w,h,along(two,[a,total-a]),4)}}
+    }else if(form==="circle"){if(w>=4&&h>=4)test(w,h,along([loop(w,h)],sizes,true))}
+    else if(w>=7&&h>=7){const a=loop(w,h),b=loop(w-4,h-4,2);if(b.length>=inner&&a.length>=total-inner){const x=along([a],[total-inner]),y=along([b],[inner]);test(w,h,[...y,...x])}}
+  }
+  if(!best)return layPods(c,total,4);
+  c.rows=best.h;c.cols=best.w;
+  if(form==="socratic")best.cells.forEach(([r,k],i)=>c.names[r+","+k]=i<inner?"Inner circle":"Outer circle");
+  return best.cells;
+}
+function autoSeat(n,order,form="tables"){const c=cls();change("Placed everyone: "+(form==="tables"?"groups of "+n:FORMS.find(f=>f[0]===form)[1].toLowerCase()),()=>seatAll(c,n,order,form))}
+function seatAll(c,n,order,form="tables"){
+  const l=order==="rnd"?shuffle(roster(c)):roster(c).sort(sorters[order]),cells=layCells(c,l.length,form,n),had=Object.keys(c.roles||{}).length>0;
+  c.roles={};c.students.forEach(s=>s.r=s.c=null);l.forEach((s,i)=>{if(cells[i])[s.r,s.c]=cells[i]});if(had)deal(c,groups(c).many);
 }
 
 /* ---------- setup ---------- */
@@ -1087,8 +1257,8 @@ function newClass(){
 }
 const student=(first,last,num="")=>({id:uid(),first:first.trim(),last:last.trim(),num:String(num).trim(),r:null,c:null});
 function sample(){
-  const names="Maya Ortiz,Devon Clark,Priya Shah,Lucas Kim,Ana Reyes,Jonah Weiss,Tessa Bright,Omar Haddad,Chloe Nguyen,Marcus Bell,Ivy Tran,Sebastian Fuentes,Noor Aziz,Eli Park,Ruby Sandoval,Theo Grant,Lena Fischer,Kai Nakamura,Zoe Adams,Mateo Cruz,Hana Sato,Isaac Moore,Gabriela Luna,Wes Turner".split(",");
-  const c={id:uid(),name:"Sample period",rows:5,cols:11,units:[{id:uid(),name:"Unit 1",start:Date.now()}],students:names.map((n,i)=>student(...n.split(" "),String(i+1)))};
+  const names="Maya Ortiz,Devon Clark,Priya Shah,Lucas Kim,Ana Reyes,Jonah Weiss,Tessa Bright,Omar Haddad,Chloe Nguyen,Marcus Bell,Ivy Tran,Sebastian Fuentes,Noor Aziz,Eli Park,Ruby Sandoval,Theo Grant,Lena Fischer,Kai Nakamura,Zoe Adams,Mateo Cruz,Hana Sato,Isaac Moore,Gabriela Luna,Wes Turner,Amara Okafor,Felix Romero,Nina Patel,Caleb Foster,Leila Farouk,Diego Vargas,Grace Lin,Malik Johnson,Sofia Rossi,Hugo Silva,Yara Costa,Owen Price".split(",");
+  const c={id:uid(),name:"Sample period",rows:8,cols:8,units:[{id:uid(),name:"Unit 1",start:Date.now()}],students:names.map((n,i)=>student(...n.split(" "),String(i+1)))};
   U.view="chart";change("Added sample period",()=>{D.classes.push(c);U.cls=c.id});autoSeat(4,"num");saveU();
 }
 const edit=(cur,label,fn,cl="name",type="text")=>h("input",{class:cl,type,value:String(cur),"aria-label":label,onchange:e=>{const v=e.target.value.trim();fn(v)}});
@@ -1180,6 +1350,7 @@ function typeSection(){
   return h("div",{},h("p",{},"These are shared by all periods. Changes apply to new points only."),
     cats().map(k=>{const s=panel(k.name,"sky",h("div",{class:"row"},edit(k.name,"Category name",v=>v&&change("Renamed category",()=>k.name=v)),h("input",{type:"color",value:k.color,"aria-label":"Color",style:"width:48px;height:42px",onchange:e=>change("Changed color",()=>k.color=e.target.value)}),
       cats().length>1&&h("button",{class:"btn danger",onclick:()=>ask("Remove "+k.name+"?","Its points are hidden from totals. Undo brings it back.","Remove category",()=>change("Removed "+k.name,()=>k.archived=true))},"Remove category")),
+      h("div",{class:"row"},"Notify me every",h("input",{type:"number",class:"pts",min:0,max:99,value:String(k.alert||0),"aria-label":"Notify every, for "+k.name,onchange:e=>{const v=Math.max(0,Math.min(99,Math.round(+e.target.value)||0));change("Changed notifications",()=>k.alert=v)}}),"times a student gets one in a unit",h("span",{class:"soft"},"(0 for never)")),
       k.types.map(t=>h("div",{class:"row"},edit(t.name,"Point type",v=>v&&change("Renamed point type",()=>t.name=v)),h("span",{class:"soft"},"worth"),h("input",{class:"pts",type:"number",min:1,value:String(t.pts),"aria-label":"Points for "+t.name,onchange:e=>{const v=Math.max(1,Math.min(100,Math.round(+e.target.value)||1));change("Changed points",()=>t.pts=v);render()}}),h("button",{class:"btn danger",onclick:()=>change("Removed "+t.name,()=>k.types=k.types.filter(x=>x!==t))},"Remove"))),
       h("button",{class:"btn",onclick:()=>change("Added a point type",()=>k.types.push(T(uid(),"New type")))},"Add point type"));s.style.cssText="--p:"+k.color;s.firstChild.style.color=ink(k.color);return s}),
     h("button",{class:"btn main",onclick:()=>change("Added a category",()=>D.cats.push({id:uid(),name:"New category",color:pal[D.cats.length%pal.length],types:[T(uid(),"New type")]}))},"Add a category"));
@@ -1187,7 +1358,7 @@ function typeSection(){
 function optionSection(){
   const ck=(k,t)=>{const i=h("input",{type:"checkbox",onchange:e=>{U[k]=e.target.checked;saveU()}});i.checked=U[k];return h("label",{class:"opt"},i,t)};
   const se=(k,label,o)=>h("label",{class:"row"},h("span",{style:"width:120px"},label),h("select",{onchange:e=>{U[k]=e.target.value;saveU();render()}},o.map(([v,t])=>opt(v,t,U[k]))));
-  return panel("Options","lilac",se("tap","Giving points",[["double","Double-tap repeats the last type"],["single","One tap gives the last type"]]),se("nameStyle","Desk names",[["first","First name"],["last","Last name"],["full","Full name"]]),ck("confirmUndo","Ask before undoing"),ck("showPts","Show points on desks"));
+  return panel("Options","lilac",se("tap","Giving points",[["double","Double-tap repeats the last type"],["single","One tap gives the last type"]]),se("nameStyle","Desk names",[["initial","First name, last initial"],["first","First name"],["last","Last name"],["full","Full name"]]),ck("confirmUndo","Ask before undoing"),ck("showPts","Show points on desks"));
 }
 
 /* ---------- files ---------- */
@@ -1220,12 +1391,12 @@ function restorePick(){filePick(".json,application/json",async f=>{
     h("div",{class:"row"},h("button",{class:"btn main",onclick:()=>{closeDlg();restore(b,true)}},"Combine"),h("button",{class:"btn danger",onclick:()=>{closeDlg();restore(b,false)}},"Replace"),h("button",{class:"btn",onclick:closeDlg},"Cancel")));
 })}
 function restore(b,merge){
-  migrate(b.data,b.events);fixTypos(b.data,b.events);
+  migrate(b.data,b.events);fixTypos(b.data,b.events);refit(b.data);
   const known={};D.classes.forEach(c=>c.students.forEach(s=>known[s.id]=s));
   const N=b.data;N.tomb??={};
   if(!b.names)N.classes.forEach(c=>c.students.forEach(s=>{const k=known[s.id];if(k){s.first=k.first;s.last=k.last;s.traits=k.traits;s.apart=k.apart}else if(!s.first&&!s.last)s.first="Student "+s.num}));
   if(!merge){
-    D={v:2,classes:N.classes,cats:N.cats,tomb:N.tomb,roles:N.roles||starterRoles(),traits:N.traits||starterTraits()};E=new Map(b.events.map(e=>[e.id,e]));
+    D={v:2,classes:N.classes,cats:N.cats,tomb:N.tomb,roles:N.roles||starterRoles(),traits:N.traits||starterTraits(),seen:N.seen||{}};E=new Map(b.events.map(e=>[e.id,e]));
     write((k,ev)=>{ev.clear();E.forEach(e=>ev.put(e))});
   }else{
     const add=(mine,theirs,deep)=>theirs.forEach(t=>{const m=mine.find(x=>x.id===t.id);if(!m)mine.push(t);else deep&&deep(m,t)});
@@ -1233,7 +1404,7 @@ function restore(b,merge){
       t.students.forEach(s=>{if(!m.students.some(x=>x.id===s.id)&&(s.r>=m.rows||s.c>=m.cols||at.has(s.r+","+s.c)))s.r=s.c=null});
       add(m.students,t.students);add(m.units,t.units);m.units.sort((a,c)=>a.start-c.start);
       if(unit(m).id!==was&&unit(m).def){loadSeats(m,unit(m).def);m.temp=null}});
-    add(D.cats,N.cats);add(D.roles,N.roles||[]);add(D.traits,N.traits||[]);
+    add(D.cats,N.cats);add(D.roles,N.roles||[]);add(D.traits,N.traits||[]);for(const x in N.seen)if(!D.seen[x]||D.seen[x].n<N.seen[x].n)D.seen[x]=N.seen[x];
     const gone=[...E.values()].filter(e=>N.tomb[e.id]),fresh=b.events.filter(e=>!E.has(e.id)&&!D.tomb[e.id]);
     Object.assign(D.tomb,N.tomb);put(fresh,gone);
   }
@@ -1326,7 +1497,7 @@ function numberChoice(){openDlg("Student numbers",h("p",{},"Some students have n
 document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="z"&&!/INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();e.shiftKey?redo():undo()}});
 (async()=>{
   try{db=await openDB();const[d,u,ev]=[await getAll("kv","data"),await getAll("kv","ui"),await getAll("events")];
-    if(d)D={...D,v:1,...JSON.parse(d)};if(u)U={...U,...JSON.parse(u)};const redo1=[...migrate(D,ev),...fixTypos(D,ev)];E=new Map(ev.map(e=>[e.id,e]));settle();if(d&&redo1.length)put(redo1,[]);if(d)saveD();navigator.storage?.persist?.().catch(()=>{})}
+    if(d)D={...D,v:1,...JSON.parse(d)};if(u)U={...U,...JSON.parse(u)};const redo1=[...migrate(D,ev),...fixTypos(D,ev)];refit(D);if(u&&!JSON.parse(u).named){if(U.nameStyle==="first")U.nameStyle="initial";U.named=1}U.mix={...MIX,...U.mix};E=new Map(ev.map(e=>[e.id,e]));settle();if(d&&redo1.length)put(redo1,[]);if(d)saveD();navigator.storage?.persist?.().catch(()=>{})}
   catch(e){db=null;saving=false}
   await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,400))]).catch(()=>{});
   render();
