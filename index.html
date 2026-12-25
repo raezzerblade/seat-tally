@@ -360,6 +360,19 @@ dialog:has(.room){width:min(860px,calc(100vw - 24px))}
 td.big{font:800 22px/1.2 var(--big);height:46px}
 .pairck{display:flex;flex-wrap:wrap;gap:0 26px}
 .pairck label{flex:1 1 300px}
+
+/* whole class button beside Front, empty desks, version */
+.withall{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0;overflow:visible}
+.withall>span{grid-column:2}
+.allbtn{grid-column:3;justify-self:end;height:34px;border:0;border-radius:5px;background:var(--ink);color:#fff;font:800 19px/1 var(--big);padding:0 5px 0 16px;display:flex;align-items:center;gap:10px;transition:background .13s}
+.allbtn span{background:var(--cat);color:var(--on);border-radius:4px;padding:4px 9px;min-width:34px;text-align:center}
+.allbtn.sel{background:var(--pencil);color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+@media (hover:hover) and (pointer:fine){.allbtn:hover:not(.sel){background:#4d5a75}}
+.emptydesk{height:100%;border-radius:5px;border:2px dashed #8fa1b8}
+.cell.sp{border-style:solid;background:#e9eef4}
+.ver{margin:auto 12px 0 14px;padding-top:14px;font-size:13px;opacity:.75}
+.plan{margin-top:-4px}
+@media (max-height:500px) and (orientation:landscape){.allbtn{height:26px;font-size:15px}.allbtn span{padding:2px 6px}}
 </style>
 </head>
 <body>
@@ -445,7 +458,7 @@ const starter=()=>[
   {id:"good",name:"Good behavior",color:"#1b7a48",types:[T("g-help","Helping"),T("g-greet","Greeting"),T("g-clean","Cleaning up"),T("g-lead","Leading")]},
   {id:"bad",name:"Bad behavior",color:"#c0362c",types:[T("b-sleep","Sleeping"),T("b-phones","Headphones"),T("b-device","Device"),T("b-off","Off task")]}];
 let D={v:2,fit:6,layouts:[],classes:[],tomb:{},cats:starter(),roles:starterRoles(),traits:starterTraits(),seen:{}};
-let U={cls:null,view:"chart",tab:"students",cat:"part",last:{},pick:{},pickMode:"remaining",sort:"last",period:"unit",scope:"unit",by:"students",order:"most",absent:{},lastBackup:0,confirmUndo:true,tap:"double",showPts:true,nameStyle:"initial",named:1,closed:false,showNotes:true,hideNames:false,mix:{layout:"keep",size:"4",order:"last",traits:{high:true,low:true,talk:true},front:true,lowFirst:false,apart:true,near:"next",mixup:true,mode:"mixed",by:"marks",cat:"part",span:""}};
+let U={cls:null,view:"chart",tab:"students",cat:"part",last:{},pick:{},pickMode:"remaining",sort:"last",period:"unit",scope:"unit",by:"students",order:"most",absent:{},lastBackup:0,confirmUndo:true,tap:"double",showPts:true,nameStyle:"initial",named:1,closed:false,showNotes:false,hideNames:false,mix:{layout:"keep",size:"4",groups:8,desks:0,order:"last",traits:{high:true,low:true,talk:true},front:true,lowFirst:false,apart:true,near:"next",mixup:true,mode:"mixed",by:"marks",cat:"part",span:""}};
 const MIX={...U.mix};
 let E=new Map(),undoS=[],redoS=[],sel=null,picked=null,drawer=false,subj=null;
 /* version 1 kept good and bad behavior together, with minus points for bad */
@@ -504,9 +517,9 @@ const sorters={
 /* ---------- default and temporary seats ----------
    Each unit keeps its own default. While c.temp holds today's date, moves
    are for today only; the default returns the next day or on request. */
-const snap=c=>({rows:c.rows,cols:c.cols,at:Object.fromEntries(roster(c).filter(s=>s.r!=null).map(s=>[s.id,[s.r,s.c]])),names:{...c.names},roles:{...c.roles},solo:!!c.solo,sets:{...c.sets}});
-function loadSeats(c,d){c.names={...d.names};c.roles={...d.roles};c.solo=!!d.solo;c.sets={...d.sets};c.rows=d.rows;c.cols=d.cols;c.students.forEach(s=>{const p=!s.removed&&d.at[s.id];s.r=p?p[0]:null;s.c=p?p[1]:null})}
-const settle=()=>{D.classes.forEach(c=>{tidyRoles(c);if(!c.temp||!unit(c).def)unit(c).def=snap(c)});moved=null};
+const snap=c=>({rows:c.rows,cols:c.cols,at:Object.fromEntries(roster(c).filter(s=>s.r!=null).map(s=>[s.id,[s.r,s.c]])),names:{...c.names},roles:{...c.roles},solo:!!c.solo,sets:{...c.sets},spare:[...(c.spare||[])]});
+function loadSeats(c,d){c.names={...d.names};c.roles={...d.roles};c.solo=!!d.solo;c.sets={...d.sets};c.spare=[...(d.spare||[])];c.rows=d.rows;c.cols=d.cols;c.students.forEach(s=>{const p=!s.removed&&d.at[s.id];s.r=p?p[0]:null;s.c=p?p[1]:null})}
+const settle=()=>{D.classes.forEach(c=>{tidyRoles(c);{const on=new Set(roster(c).map(s=>s.r+","+s.c));c.spare=[...new Set(c.spare||[])].filter(k=>{const[r,q]=k.split(",");return!on.has(k)&&+r<c.rows&&+q<c.cols})}if(!c.temp||!unit(c).def)unit(c).def=snap(c)});moved=null};
 function expireTemp(){let hit=false;for(const c of D.classes)if(c.temp&&c.temp!==day()){loadSeats(c,unit(c).def);c.temp=null;hit=true}if(hit)saveD();return hit}
 const startTemp=()=>change("Moves are for today only",()=>{const c=cls();unit(c).def=snap(c);c.temp=day()});
 const endTemp=()=>change("Back to the default seats",()=>{const c=cls();loadSeats(c,unit(c).def);c.temp=null});
@@ -565,9 +578,10 @@ function give(ids,type){
 function refreshPoints(ids,pts){
   const m=totals(U.view==="list"?U.period:"unit"),k=cat().id;
   clearMarks();
+  const gap=Math.min(45,500/ids.length); // a whole class still finishes quickly
   ids.forEach((id,i)=>{
     const e=$(`main [data-s="${id}"]`);if(!e)return;
-    const p=e.querySelector(`[data-c="${k}"]`),delay=i*45;
+    const p=e.querySelector(`[data-c="${k}"]`),delay=i*gap;
     if(p){p.textContent=tot(m,id,k);p.classList.toggle("zero",!tot(m,id,k));move(p,[{transform:"scale(1)"},{transform:"scale(1.5)"},{transform:"scale(1)"}],{duration:420,delay,easing:"ease-out"})}
     if(e.tagName!=="TR")move(e,[{transform:"none"},{transform:"scale(1.07) rotate(-2deg)"},{transform:"rotate(1deg)"},{transform:"none"}],{duration:380,delay});
     const r=e.getBoundingClientRect(),f=h("div",{class:"fly",style:`left:${r.left+r.width/2}px;top:${r.top+r.height/2}px;transform:translate(-50%,-50%)`},"+"+pts);
@@ -575,11 +589,11 @@ function refreshPoints(ids,pts){
     move(f,[{transform:"translate(-50%,-30%) scale(.5)",opacity:0},{transform:"translate(-50%,-60%) scale(1.15)",opacity:1,offset:.3},{transform:"translate(-50%,-190%) scale(1)",opacity:0}],{duration:720,delay,fill:"both",easing:"ease-out"});
     setTimeout(()=>f.remove(),720+delay);
   });
-  document.querySelectorAll("main .tag").forEach(t=>{const x=t.querySelector(".tp");if(!x)return;const v=String(sumOf(m,t.dataset.ids.split(","),k));if(x.textContent!==v){x.textContent=v;move(x,[{transform:"scale(1)"},{transform:"scale(1.35)"},{transform:"scale(1)"}],{duration:420})}});
+  document.querySelectorAll("main .tag,main .allbtn").forEach(t=>{const x=t.querySelector(".tp");if(!x)return;const v=String(sumOf(m,t.dataset.ids.split(","),k));if(x.textContent!==v){x.textContent=v;move(x,[{transform:"scale(1)"},{transform:"scale(1.35)"},{transform:"scale(1)"}],{duration:420})}});
 }
 let lastTap={k:"",t:0};
 function tap(key,ids,label){
-  stopSpin();if(tray==="away"){const n=Date.now();if(lastTap.k===key&&n-lastTap.t<350)return;lastTap={k:key,t:n};flipAway(ids);return}
+  stopSpin();if(tray==="away"){if(key==="gall"){say("Tap students one at a time to mark them absent.");return}const n=Date.now();if(lastTap.k===key&&n-lastTap.t<350)return;lastTap={k:key,t:n};flipAway(ids);return}
   const now=Date.now(),here=ids.filter(id=>ids.length===1||!isAway(cls().students.find(x=>x.id===id)));
   if(!here.length){say("Everyone in "+label+" is absent.");return}
   const mark=()=>{sel={key,ids:here,label};picked=null};
@@ -694,12 +708,14 @@ const done=(t="Done")=>h("button",{class:"btn main",onclick:closeDlg},t);
 function ask(title,text,yes,fn){openDlg(title,h("p",{},text),h("div",{class:"row"},h("button",{class:"btn main",onclick:()=>{closeDlg();fn()}},yes),h("button",{class:"btn",onclick:closeDlg},"Cancel")))}
 
 /* ---------- frame ---------- */
+const VERSION=7;
 const VIEWS=[["chart","Chart"],["list","List"],["trends","Trends"],["seats","Seats"],["setup","Setup"]];
 const docked=()=>matchMedia("(min-width:1000px) and (min-height:501px)").matches;
 const panel=(title,color,...kids)=>h("section",{class:"panel",style:"--p:var(--"+color+")"},h("h2",{},title),h("div",{class:"body"},...kids));
 const seg=(list,cur,fn)=>h("div",{class:"seg"},list.map(([v,t])=>h("button",{"aria-pressed":String(v===cur),onclick:()=>fn(v)},t)));
 const catTabs=fn=>h("div",{class:"cats"},cats().map(x=>h("button",{style:kvar(x),"aria-pressed":String(x.id===cat().id),onclick:()=>fn(x)},x.name)));
-function go(v){
+function go(v,notes){
+  if(v==="list")U.showNotes=!!notes; // seating notes start hidden on every visit
   const a=VIEWS.findIndex(x=>x[0]===U.view),b=VIEWS.findIndex(x=>x[0]===v);U.view=v;saveU();render();
   arm=null;$("main").scrollTop=0;slide(Math.sign(b-a)*28,0);
 }
@@ -719,7 +735,7 @@ function render(){
   $("#app").className=(U.closed?"closed ":"")+(drawer?"drawer":"");
   $("#rail").replaceChildren(h("div",{class:"in"},h("h1",{},"Seat Tally"),
     periods().map(x=>h("div",{class:"pwrap"},h("button",{class:"ptab","aria-current":x===c?"true":null,onclick:()=>openPeriod(x.id)},h("b",{},x.name),h("span",{},plural(roster(x).length,"student")),h("span",{},unit(x).name),x.temp?h("em",{},"Seats changed today"):null),h("button",{class:"pdel","aria-label":"Delete "+x.name,title:"Delete "+x.name,onclick:()=>dropPeriod(x)},"\u00d7"))),
-    h("button",{class:"addp",onclick:()=>{drawer=false;render();newClass()}},"Add a period")));
+    h("button",{class:"addp",onclick:()=>{drawer=false;render();newClass()}},"Add a period"),h("div",{class:"ver"},"Version "+VERSION)));
   const old=$("#status")?.textContent||"";
   const menu=h("button",{id:"menu","aria-label":"Periods",onclick:()=>{if(docked()){U.closed=!U.closed;saveU()}else drawer=!drawer;$("#app").className=(U.closed?"closed ":"")+(drawer?"drawer":"")}});
   menu.innerHTML='<svg width="24" height="20" viewBox="0 0 24 20" aria-hidden="true"><path d="M2 3h20M2 10h20M2 17h20" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
@@ -744,7 +760,7 @@ function welcome(){return panel("Set up your first period","lemon",
   h("div",{class:"row"},h("button",{class:"btn main",onclick:newClass},"Add a period"),h("button",{class:"btn",onclick:sample},"Try a sample period"),h("button",{class:"btn",onclick:()=>restorePick()},"Restore a backup")))}
 function renderStrip(){
   const st=$("#strip"),k=cat();if(!cls()||!k||!["chart","list"].includes(U.view)){st.replaceChildren();return}
-  const rolesOn=tray==="roles"&&U.view==="chart",awayOn=tray==="away",one=sel&&sel.key[0]==="s"?cls().students.find(s=>s.id===sel.ids[0]):null,grp=sel&&sel.key[0]==="g"?+sel.key.slice(1):0,lt=lastType(),hide=sel?"":" hide";
+  const rolesOn=tray==="roles"&&U.view==="chart",awayOn=tray==="away",one=sel&&sel.key[0]==="s"?cls().students.find(s=>s.id===sel.ids[0]):null,grp=sel&&sel.key[0]==="g"?+sel.key.slice(1):0,lt=lastType(),hide=one?"":" hide";
   const flip=()=>move($(".types"),[{transform:"translateY(10px)",opacity:.4},{transform:"none",opacity:1}],{duration:160});
   const swap=fn=>()=>{const keep=sel,p=picked;arm=null;fn();saveU();render();sel=keep;picked=p;markSel();renderStrip();flip()};
   const idle=awayOn?plural(awayNow().length,"student")+" absent today":rolesOn?(arm?"Tap the new "+(D.roles.find(r=>r.id===arm)||{}).name:"Drag a role to a student"):lt?(U.tap==="single"?"Tap for ":"Double-tap for ")+lt.name+worth(lt):"Add a point type in Setup";
@@ -766,26 +782,28 @@ function chartView(){
   const c=cls(),l=roster(),seated=l.filter(s=>s.r!=null);
   if(!l.length)return h("div",{class:"page"},panel("No students in "+c.name,"lemon",h("p",{},"Load a student list or add names one at a time."),h("button",{class:"btn main",onclick:()=>{U.tab="students";go("setup")}},"Go to Setup")));
   if(!seated.length)return h("div",{class:"page"},panel("No seats assigned yet","lemon",h("p",{},"Drag names onto the grid, or let the app place everyone in groups."),h("button",{class:"btn main",onclick:()=>go("seats")},"Arrange seats")));
-  const G=groups(),m=totals(),nm=shortNames(),k=cat(),rest=cats().filter(x=>x!==k),at={};seated.forEach(s=>at[s.r+","+s.c]=s);
-  const tops=G.many.map(g=>{const r=Math.min(...g.list.map(s=>s.r));return{g,r,c:Math.min(...g.list.filter(s=>s.r===r).map(s=>s.c))}});
-  const gid=groupMap(c),same=(s,a,b)=>{const o=at[(s.r+a)+","+(s.c+b)];return o&&(gid[s.id]||0)===(gid[o.id]||0)?o:null};
+  const spare=(c.spare||[]).map(k=>({id:"x"+k,key:k,r:+k.split(",")[0],c:+k.split(",")[1],spare:true}));
+  const G=groups(),m=totals(),nm=shortNames(),k=cat(),rest=cats().filter(x=>x!==k),at={};[...seated,...spare].forEach(s=>at[s.r+","+s.c]=s);
+  const gid=groupMap(c),setNo={};seated.forEach(s=>{const x=(c.sets||{})[s.r+","+s.c];if(x&&gid[s.id])setNo[x]=gid[s.id]});spare.forEach(s=>gid[s.id]=setNo[(c.sets||{})[s.key]]);
+  const tops=G.many.map(g=>({n:g.n,real:g,list:[...g.list,...spare.filter(s=>gid[s.id]===g.n)]})).map(g=>{const r=Math.min(...g.list.map(s=>s.r));return{g,r,c:Math.min(...g.list.filter(s=>s.r===r).map(s=>s.c))}});
+  const same=(s,a,b)=>{const o=at[(s.r+a)+","+(s.c+b)];return o&&(gid[s.id]||0)===(gid[o.id]||0)?o:null};
   /* a group that starts right below another group's desk needs its own strip for the tag */
   tops.forEach(t=>{t.w=1;while(t.g.list.some(s=>s.r===t.r&&s.c===t.c+t.w))t.w++;t.under=Array.from({length:t.w},(_,i)=>at[(t.r-1)+","+(t.c+i)]).some(Boolean)});
-  const rs=seated.map(s=>s.r),cs=seated.map(s=>s.c),r0=Math.min(...rs),r1=Math.max(...rs),c0=Math.min(...cs),c1=Math.max(...cs);
+  const desks=[...seated,...spare],rs=desks.map(s=>s.r),cs=desks.map(s=>s.c),r0=Math.min(...rs),r1=Math.max(...rs),c0=Math.min(...cs),c1=Math.max(...cs);
   const low=innerHeight<=500,H=low?"30px":"38px",rows=[tops.some(t=>t.r===r0)?H:"6px"],cols=[];
   const line={},head={};
   for(let r=r0;r<=r1;r++){
     if(tops.some(t=>t.r===r&&t.under)){rows.push(H);head[r]=rows.length}
-    rows.push(rs.includes(r)?"minmax(38px,132px)":tops.some(t=>t.r===r+1&&!t.under)&&!tops.some(t=>t.r===r+1&&t.under)?H:"14px");line[r]=rows.length;
+    rows.push(rs.includes(r)?`minmax(${low?33:38}px,132px)`:tops.some(t=>t.r===r+1&&!t.under)&&!tops.some(t=>t.r===r+1&&t.under)?H:"14px");line[r]=rows.length;
   }
   for(let x=c0;x<=c1;x++)cols.push(cs.includes(x)?"minmax(40px,190px)":"16px");
   const el=h("div",{class:"chart"+(tray==="roles"?" rolemode":tray==="away"?" awaymode":""),style:`grid-template-rows:${rows.join(" ")};grid-template-columns:${cols.join(" ")}`});
   const z=v=>v?"":" zero";
-  for(const s of seated){
+  for(const s of desks){
     const n=(a,b)=>same(s,a,b),apart=(a,b)=>at[(s.r+a)+","+(s.c+b)]&&!n(a,b)?"4px":"0",up=head[s.r]&&n(-1,0),R=(a,b)=>n(a,0)||n(0,b)?"0":"9px",v=tot(m,s.id,k.id);
-    const isTop=tops.some(t=>t.r===s.r&&t.c===s.c),role=roleOf(c,s.id);
+    const isTop=tops.some(t=>t.r===s.r&&t.c===s.c),role=!s.spare&&roleOf(c,s.id);
     el.append(h("div",{class:"pod",style:`grid-area:${up?head[s.r]:line[s.r]}/${s.c-c0+1}/${line[s.r]+1};${up?`padding-top:${parseInt(H)+3}px;`:""}margin:${isTop||head[s.r]?"0":apart(-1,0)} ${apart(0,1)} ${apart(1,0)} ${apart(0,-1)};border-radius:${isTop?"0":R(-1,-1)} ${R(-1,1)} ${R(1,1)} ${R(1,-1)}`},
-      h("button",{class:"desk"+(isAway(s)?" away":"")+(role?" has":"")+(role&&role.lead?" lead":""),
+      s.spare?h("div",{class:"emptydesk"}):h("button",{class:"desk"+(isAway(s)?" away":"")+(role?" has":"")+(role&&role.lead?" lead":""),
         onpointerdown:e=>{if(role&&(tray==="roles"||e.target.closest(".rb")))startDrag(e,{name:role.name,role:true,find:v=>under(v,".desk"),drop:t=>dropRole(s.id,t)})},"data-s":s.id,"data-k":"s"+s.id,style:"--len:"+Math.max(8,nm[s.id].length),onclick:()=>tap("s"+s.id,[s.id],full(s))},
         role&&h("span",{class:"rb",title:role.name},icon(role.icon),h("span",{class:"lg"},role.name)),
         h("span",{class:"nm"},nm[s.id]),
@@ -793,17 +811,18 @@ function chartView(){
           isAway(s)?h("span",{class:"ot"},"Absent"):U.showPts&&h("span",{class:"ot"},rest.map(x=>{const w=tot(m,s.id,x.id);return h("span",{class:z(w),style:kvar(x),title:x.name},String(w))}))))));
   }
   for(const t of tops){
-    const ids=t.g.list.map(s=>s.id),name=groupName(c,t.g),w=t.w;
+    const ids=t.g.real.list.map(s=>s.id),name=groupName(c,t.g),w=t.w;
     const glow=on=>()=>ids.forEach(id=>el.querySelector(`[data-s="${id}"]`)?.parentElement.classList.toggle("glow",on));
-    el.append(h("button",{class:"tag","data-k":"g"+t.g.n,"data-ids":ids.join(),"aria-label":groupLabel(c,t.g),style:`grid-area:${head[t.r]||line[t.r]-1}/${t.c-c0+1}/auto/span ${w}`,
-      onpointerenter:e=>e.pointerType==="mouse"&&glow(true)(),onpointerleave:glow(false),onclick:()=>tap("g"+t.g.n,ids,groupLabel(c,t.g))},
+    el.append(h("button",{class:"tag","data-k":"g"+t.g.n,"data-ids":ids.join(),"aria-label":groupLabel(c,t.g.real),style:`grid-area:${head[t.r]||line[t.r]-1}/${t.c-c0+1}/auto/span ${w}`,
+      onpointerenter:e=>e.pointerType==="mouse"&&glow(true)(),onpointerleave:glow(false),onclick:()=>tap("g"+t.g.n,ids,groupLabel(c,t.g.real))},
       h("span",{class:"gn"},String(t.g.n)),name&&h("span",{class:"gname"},name),U.showPts&&h("span",{class:"tp"},String(sumOf(m,ids,k.id)))));
   }
-  const off=l.length-seated.length;
-  const least=sum(rows,x=>x.startsWith("minmax")?38:parseInt(x))+14; // below this the chart scrolls instead of shrinking
+  const off=l.length-seated.length,every=l.map(s=>s.id),lit=on=>()=>el.querySelectorAll(".pod:has(.desk)").forEach(p=>p.classList.toggle("glow",on));
+  const all=h("button",{class:"allbtn","data-k":"gall","data-ids":every.join(),"aria-label":"Whole class",onpointerenter:e=>e.pointerType==="mouse"&&lit(true)(),onpointerleave:lit(false),onclick:()=>tap("gall",every,"Whole class")},"Class",U.showPts&&h("span",{class:"tp"},String(sumOf(m,every,k.id))));
+  const least=sum(rows,x=>x.startsWith("minmax")?(low?33:38):parseInt(x))+14; // below this the chart scrolls instead of shrinking
   return h("div",{class:"stage",style:`grid-template-rows:auto minmax(${least}px,1fr) auto`},h("div",{class:"notes"},
     c.temp&&h("div",{class:"note"},"Seats changed for today",h("button",{class:"btn",onclick:endTemp},"Back to default")),
-    off>0&&h("button",{class:"btn",onclick:()=>go("seats")},plural(off,"student")+" without a seat")),el,h("div",{class:"front"},"Front"));
+    off>0&&h("button",{class:"btn",onclick:()=>go("seats")},plural(off,"student")+" without a seat")),el,h("div",{class:"front withall"},h("span",{},"Front"),all));
 }
 
 /* ---------- list ---------- */
@@ -924,12 +943,13 @@ function place(id,to){
   const c=cls(),s=c.students.find(x=>x.id===id);if(!s)return;
   change(to?"Moved "+full(s):"Unseated "+full(s),()=>{
     moved=id;
-    if(!to){s.r=s.c=null;return}
+    const was=s.r!=null?s.r+","+s.c:null,fixed=(c.spare||[]).length>0; // with empty desks on the chart, a desk stays when its student leaves
+    if(!to){if(was&&fixed)c.spare.push(was);s.r=s.c=null;return}
     const[r,k]=to,o=roster().find(x=>x.r===r&&x.c===k);if(o===s)return;
     if(o){
       const gm=groupMap(c);if(gm[s.id]!==gm[o.id])[c.roles[s.id],c.roles[o.id]]=[c.roles[o.id],c.roles[s.id]]; // a role stays with its table
       o.r=s.r??null;o.c=s.c??null;
-    }
+    }else if(was&&c.spare?.includes(r+","+k))c.spare.push(was);
     s.r=r;s.c=k;
   });
 }
@@ -977,7 +997,7 @@ addEventListener("blur",endDrag);
    group by touching, unless c.solo is on. */
 const forms=()=>[...FORMS,...D.layouts.map(x=>["my:"+x.id,x.name])];
 const myLayout=v=>String(v).startsWith("my:")?D.layouts.find(x=>x.id===v.slice(3)):null;
-const seatKeys=c=>roster(c).filter(s=>s.r!=null).map(s=>s.r+","+s.c);
+const seatKeys=c=>[...roster(c).filter(s=>s.r!=null).map(s=>s.r+","+s.c),...(c.spare||[])];
 const fake=(keys,o)=>({students:keys.map(k=>({id:k,first:"",last:"",r:+k.split(",")[0],c:+k.split(",")[1]})),solo:o.solo,sets:o.sets});
 function roomEditor(o){
   const R={rows:o.rows,cols:o.cols,solo:!!o.solo,sets:{...o.sets},desks:new Set(o.desks)},pick=new Set();let mode=o.only||"desks";
@@ -1010,7 +1030,7 @@ function roomEditor(o){
 }
 function editGroups(){
   const c=cls(),nm=shortNames(),labels={};roster().forEach(s=>{if(s.r!=null)labels[s.r+","+s.c]=nm[s.id]});
-  roomEditor({title:"Customize groups",only:"groups",rows:c.rows,cols:c.cols,solo:c.solo,sets:c.sets,desks:Object.keys(labels),labels,save:r=>change("Changed the groups",()=>{c.sets=r.sets;c.solo=r.solo})});
+  roomEditor({title:"Customize groups",only:"groups",rows:c.rows,cols:c.cols,solo:c.solo,sets:c.sets,desks:seatKeys(c),labels,save:r=>change("Changed the groups",()=>{c.sets=r.sets;c.solo=r.solo})});
 }
 function editLayout(x){
   const c=cls(),src=x||{rows:c.rows,cols:c.cols,solo:c.solo,sets:c.sets,desks:seatKeys(c),name:""};
@@ -1023,16 +1043,9 @@ function layoutPanel(){
       h("button",{class:"btn danger",onclick:()=>ask("Delete "+x.name+"?","Seats already placed with it stay where they are.","Delete layout",()=>change("Deleted "+x.name,()=>D.layouts=D.layouts.filter(y=>y.id!==x.id)))},"Delete"))),
     h("div",{class:"row"},h("button",{class:"btn main",onclick:()=>editLayout()},"Add a layout")));
 }
-/* With more desks than students, seats are left empty in the biggest groups first,
-   without cutting a group in two. */
 function customCells(c,total,x){
-  c.rows=x.rows;c.cols=x.cols;c.solo=x.solo;c.sets={...x.sets};let keys=[...x.desks];
-  while(keys.length>total){
-    const G=groups(fake(keys,x)),big=[...G.many].sort((a,b)=>b.list.length-a.list.length||a.r-b.r)[0],g=big||G.solo.sort((a,b)=>a.r-b.r)[0];
-    const ids=g.list.map(s=>s.id).reverse(),out=ids.find(k=>{const rest=ids.filter(y=>y!==k),q=groups(fake(rest,x));return q.many.length+q.solo.length<=1})||ids[0];
-    keys=keys.filter(k=>k!==out);
-  }
-  return keys.map(k=>k.split(",").map(Number)).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  c.names={};c.rows=x.rows;c.cols=x.cols;c.solo=x.solo;c.sets={...x.sets};
+  return fitDesks(c,x.desks.map(k=>k.split(",").map(Number)).sort((a,b)=>a[0]-b[0]||a[1]-b[1]),total);
 }
 
 /* ---------- printing the list ----------
@@ -1066,13 +1079,13 @@ function printDlg(){
     h("div",{class:"row"},h("button",{class:"btn main",onclick:()=>{
       const ks=boxes.filter(x=>x[1].checked).map(x=>x[0]);if(!ks.length)return;const m=totals(U.period),l=listOrder(m);
       const span=U.period==="unit"?unit().name:U.period==="all"?"All time":U.period.startsWith("past:")?c.units.find(u=>"past:"+u.id===U.period).name:new Date(U.period.slice(6)+"-15T12:00").toLocaleDateString(undefined,{month:"long",year:"numeric"});
-      deliver(`${safe(c.name)}-${U.hideNames?"numbers":"names"}-${day()}.pdf`,makePdf(title.value.trim()||c.name,span+", "+new Date().toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"}),[{t:"Number",w:U.hideNames?90:70},...(U.hideNames?[]:[{t:"Student",w:170}]),...ks.map(k=>({t:k.name,num:true}))],
+      deliver(`${safe(c.name)}-${U.hideNames?"numbers":"names"}-${day()}.pdf`,makePdf(title.value.trim()||c.name,c.name+", "+span+", "+new Date().toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"}),[{t:"Number",w:U.hideNames?90:70},...(U.hideNames?[]:[{t:"Student",w:170}]),...ks.map(k=>({t:k.name,num:true}))],
         l.map(s=>[s.num,...(U.hideNames?[]:[U.sort==="last"&&s.last?s.last+", "+s.first:full(s)]),...ks.map(k=>tot(m,s.id,k.id))])),"application/pdf","Tap Save or share, then choose Print. On a Mac, you can also download it and print it from Preview.");
     }},"Make printable page"),h("button",{class:"btn",onclick:closeDlg},"Cancel")));
 }
 const listOrder=m=>roster().sort(U.hideNames?sorters.num:sorters[U.sort]||((a,b)=>tot(m,b.id,U.sort)-tot(m,a.id,U.sort)));
 /* in the list with names hidden, a student goes by number everywhere on screen */
-const disp=s=>U.hideNames&&U.view==="list"?(s.num?"No. "+s.num:"No number"):full(s);
+const disp=s=>U.hideNames&&U.view==="list"?(cls().name+", "+(s.num?"No. "+s.num:"no number")):full(s);
 
 /* ---------- attendance ---------- */
 function flipAway(ids){
@@ -1229,8 +1242,11 @@ function mixSeats(){
   let out=null;
   change("Shuffled the seats",()=>{
     const had=Object.keys(c.roles||{}).length>0;let l=roster(c),cells;
-    if(keep){l=l.filter(s=>s.r!=null);cells=l.map(s=>[s.r,s.c])}
-    else cells=layCells(c,l.length,o.layout,+o.size);
+    if(keep){
+      const free=(c.spare||[]).map(k=>k.split(",").map(Number)),out=l.filter(s=>s.r==null).slice(0,free.length);
+      cells=[...l.filter(s=>s.r!=null).map(s=>[s.r,s.c]),...free.slice(0,out.length)];l=[...l.filter(s=>s.r!=null),...out];
+    }
+    else cells=roomCells(c,l.length,o.layout,sizing(o));
     out=null;l=shuffle(l);c.students.forEach(s=>s.r=s.c=null);l=l.slice(0,cells.length);
     const put=order=>order.forEach((x,i)=>{l[x].r=cells[i][0];l[x].c=cells[i][1]});
     put(l.map((_,i)=>i));
@@ -1268,7 +1284,7 @@ function mixSeats(){
     };
     /* start from several random charts and keep swapping toward fewer broken rules */
     let best=null,bc=Infinity;
-    for(let run=0;run<5&&bc>0;run++){
+    for(let run=0;run<14&&bc>0;run++){
       const q=shuffle(l.map((_,i)=>i));let x=cost(q);if(x<bc){bc=x;best=[...q]}
       for(let i=0,n=7000;i<n&&bc>0&&N>1;i++){
         const a=Math.random()*N|0,b=Math.random()*N|0;if(of[a]===of[b])continue;
@@ -1299,17 +1315,28 @@ function mixSeats(){
 }
 /* the unit used to balance points: the last finished one unless another is chosen */
 function balSpan(c){const v=U.mix.span,u=c.units;if(v==="all")return"all";const x=u.find(y=>y.id===v)||u[u.length-2]||u[u.length-1];return x===unit(c)?"unit":"past:"+x.id}
+/* says what the chosen numbers add up to before anything moves */
+function planText(c){
+  const o=U.mix,s=sizing(o),n=roster(c).length,d=s.desks||n;if(!d)return"";
+  const p=o.layout==="socratic"?0:s.g?Math.min(s.g,d):s.n?Math.ceil(d/s.n):0,b=p&&Math.floor(d/p),m=p&&d%p;
+  return plural(d,"desk")+(!p?"":m?`: ${plural(m,"group")} of ${b+1} in the middle, ${plural(p-m,"group")} of ${b}`:` in ${plural(p,"group")} of ${b}`)+"."+(d>n?` ${plural(d-n,"desk")} will be empty.`:d<n?` ${plural(n-d,"student")} won't have a desk.`:"")+(s.desks?"":" Leave Desks blank for one per student.");
+}
 function mixPanel(c){
   const o=U.mix,seated=roster(c).some(s=>s.r!=null),n=t=>roster(c).filter(s=>hasTrait(s,t.id)).length,pairs=sum(roster(c),s=>apartOf(c,s).length)/2;
   if(o.layout==="keep"?!seated:!forms().some(f=>f[0]===o.layout))o.layout="tables";if(!cats().some(k=>k.id===o.cat))o.cat=cat().id;
-  if(o.layout==="tables"&&!+o.size)o.size="4";
+  if(["tables","ugroups"].includes(o.layout)&&o.size==="0")o.size="4";
   const ck=(on,set,...t)=>{const i=h("input",{type:"checkbox",onchange:e=>{set(e.target.checked);saveU()}});i.checked=!!on;return h("label",{class:"opt"},i,h("span",{},...t))};
   const se=(k,label,list,cur=o[k])=>h("select",{"aria-label":label,onchange:e=>{o[k]=e.target.value;saveU();render()}},list.map(([v,t])=>opt(v,t,cur)));
   const span=balSpan(c),cur=span==="all"?"all":span==="unit"?unit(c).id:span.slice(5),note=mixNote&&mixNote.c===c.id&&mixNote.sig===JSON.stringify(snap(c).at)?mixNote:null;
+  const plan=o.layout!=="keep"&&!myLayout(o.layout);
+  const count=(k,hint,max)=>h("input",{type:"number",class:"pts",inputmode:"numeric",min:1,max,value:o[k]?String(o[k]):"",placeholder:hint,"aria-label":"How many "+k,onchange:e=>{const v=Math.round(+e.target.value);o[k]=v>0?Math.min(max,v):k==="groups"?8:0;saveU();render()}});
   return panel("Arrange the room","mint",
     h("h3",{},"Room layout"),
     h("div",{class:"row"},se("layout","Layout",[...(seated?[["keep","Keep the desks where they are"]]:[]),...forms()]),
-      o.layout!=="keep"&&o.layout!=="socratic"&&!myLayout(o.layout)&&se("size","Group size",[...(o.layout==="tables"?[]:[["0","No groups"]]),...[2,3,4,5,6].map(x=>[String(x),"Groups of "+x])])),
+      plan&&h("label",{class:"row",style:"margin:0"},"Desks",count("desks",String(roster(c).length),400)),
+      plan&&o.layout!=="socratic"&&se("size","Group size",[...(["tables","ugroups"].includes(o.layout)?[]:[["0","No groups"]]),...[2,3,4,5,6].map(x=>[String(x),"Groups of "+x]),["count","Set how many groups"]]),
+      plan&&o.layout!=="socratic"&&o.size==="count"&&h("label",{class:"row",style:"margin:0"},"Groups",count("groups","8",60))),
+    plan&&h("p",{class:"soft plan"},planText(c)),
     h("h3",{},"Group levels"),
     h("div",{class:"row"},se("mode","Group levels",[["mixed","Heterogeneous: mixed levels in every group"],["similar","Homogeneous: similar levels together"],["hybrid","Hybrid: high and struggling never in the same group"],["none","Don't sort by level"]])),
     o.mode!=="none"&&h("div",{class:"row"},"Levels from",se("by","Levels from",[["marks",`High achiever and Struggling boxes (${n({id:"high"})} and ${n({id:"low"})} marked)`],["points","Points earned"]])),
@@ -1321,7 +1348,7 @@ function mixPanel(c){
     ck(o.apart,v=>o.apart=v,h("b",{},"Avoid sitting near"),": keep these students apart ",h("span",{class:"soft"},`(${plural(pairs,"pair")})`)),
     h("div",{class:"row sub"},se("near","How far apart",[["next","Not at the same or a neighboring table"],["same","Not at the same table"]])),
     ck(o.mixup,v=>o.mixup=v,h("b",{},"New groupmates"),": avoid people who sat together now or in earlier units"),
-    h("div",{class:"row"},h("button",{class:"btn main",onclick:mixSeats},"Shuffle seats"),h("button",{class:"btn",onclick:()=>{U.showNotes=true;go("list")}},"Mark students"),h("span",{class:"gapx"}),se("order","Order",[["last","By last name"],["num","By number"]]),h("button",{class:"btn",onclick:()=>{if(o.layout==="keep"){say("Choose a layout first.");return}autoSeat(+o.size,o.order,o.layout)}},"Place in order")),
+    h("div",{class:"row"},h("button",{class:"btn main",onclick:mixSeats},"Shuffle seats"),h("button",{class:"btn",onclick:()=>{go("list",true)}},"Mark students"),h("span",{class:"gapx"}),se("order","Order",[["last","By last name"],["num","By number"]]),h("button",{class:"btn",onclick:()=>{if(o.layout==="keep"){say("Choose a layout first.");return}autoSeat(+o.size,o.order,o.layout,sizing(o))}},"Place in order")),
     note?h("div",{class:"report"},note.lines.map(([ok,t])=>h("div",{class:ok?"ok":"no"},t)),note.close.length?h("button",{class:"btn",onclick:()=>openDlg("Still too close",note.close.map(t=>h("p",{},t)),h("p",{class:"soft"},"Shuffle again, or drag one of them to another seat."),done())},"See who"):null):h("p",{class:"soft"},"Every shuffle is different. If the rules can't all be met, you'll see which ones weren't."));
 }
 
@@ -1330,7 +1357,7 @@ function seatsView(){
   const size=(k,t)=>h("label",{class:"row",style:"margin:0"},t,h("input",{type:"number",class:"pts",min:1,max:20,value:String(c[k]),onchange:e=>{const v=Math.max(1,Math.min(20,Math.round(+e.target.value)||c[k]));change(`${t} set to ${v}`,()=>{c[k]=v;c.students.forEach(s=>{if(s.r>=c.rows||s.c>=c.cols)s.r=s.c=null})});render()}}));
   const grid=h("div",{class:"seatgrid",style:`grid-template-columns:repeat(${c.cols},minmax(0,1fr))`});
   for(let r=0;r<c.rows;r++)for(let k=0;k<c.cols;k++){const s=at[r+","+k];
-    grid.append(h("div",{class:"cell","data-cell":r+","+k,onclick:()=>{if(seatSel&&!s){const id=seatSel;seatSel=null;place(id,[r,k])}}},s&&chip(s,nm),s&&gm[s.id]?h("span",{class:"gnum"},String(gm[s.id])):null))}
+    grid.append(h("div",{class:"cell"+((c.spare||[]).includes(r+","+k)?" sp":""),"data-cell":r+","+k,onclick:()=>{if(seatSel&&!s){const id=seatSel;seatSel=null;place(id,[r,k])}}},s&&chip(s,nm),s&&gm[s.id]?h("span",{class:"gnum"},String(gm[s.id])):null))}
   const past=c.units.filter(x=>x!==u&&x.def),from=h("select",{"aria-label":"Unit to copy"},[...past].reverse().map(x=>opt(x.id,x.name,"")));
   return h("div",{class:"page"+(c.temp?" temp":"")},
     c.temp?panel("Today's seats only","lemon",h("p",{},`Moves you make now are temporary. The ${u.name} default comes back by itself tomorrow.`),
@@ -1340,20 +1367,34 @@ function seatsView(){
       h("p",{class:"soft"},"Drag a name to a seat, or tap a name and then a seat. Dropping on a taken seat swaps the two. Desks that touch make a group unless you change it with Customize groups."),
       h("div",{class:"row"},h("button",{class:"btn",disabled:!seatKeys(c).length,onclick:editGroups},"Customize groups"),Object.keys(c.sets||{}).length||c.solo?h("button",{class:"btn",onclick:()=>change("Groups follow touching desks",()=>{c.sets={};c.solo=false})},"Reset groups"):null),grid,h("div",{class:"front"},"Front"),h("h3",{},"Not seated"),h("div",{class:"tray"},l.filter(s=>s.r==null).map(s=>chip(s,nm)))),
     mixPanel(c),layoutPanel(),
-    panel("More","lilac",h("div",{class:"row"},h("button",{class:"btn danger",onclick:()=>{seatSel=null;change("Cleared all seats",()=>c.students.forEach(s=>s.r=s.c=null))}},"Clear seats")),
+    panel("More","lilac",h("div",{class:"row"},h("button",{class:"btn danger",onclick:()=>{seatSel=null;change("Cleared all seats",()=>{c.spare=[];c.students.forEach(s=>s.r=s.c=null)})}},"Clear seats")),
       past.length?h("div",{class:"row"},from,h("button",{class:"btn",onclick:()=>{const x=past.find(y=>y.id===from.value);change("Copied seats from "+x.name,()=>loadSeats(c,x.def))}},"Copy these seats")):null));
 }
 /* ---------- room layouts ----------
    Each layout returns seats in order and sets the grid size. Touching desks are
    a group, so layouts with groups leave a gap between them. c.solo turns that off. */
-const FORMS=[["tables","Tables"],["rows","Traditional rows"],["u","U shape"],["circle","Circle"],["socratic","Socratic: inner and outer circle"]];
+const FORMS=[["tables","Tables"],["ugroups","U-shaped groups"],["rows","Traditional rows"],["u","One big U"],["circle","Circle"],["socratic","Socratic: inner and outer circle"]];
 const evenly=(total,n)=>{const p=Math.max(1,Math.ceil(total/n)),b=Math.floor(total/p),m=total%p;return Array.from({length:p},(_,i)=>b+(i<m?1:0))};
+/* p groups; when they can't be equal, the extra desks go to the groups nearest the middle */
+function middleHeavy(total,p,far=i=>Math.abs(i-(p-1)/2)){
+  const b=Math.floor(total/p),big=new Set(Array.from({length:p},(_,i)=>i).sort((x,y)=>far(x)-far(y)).slice(0,total%p));return Array.from({length:p},(_,i)=>b+(big.has(i)?1:0));
+}
 const deskSize=(cols,rows,tags=0)=>Math.min(960/cols/1.25,(620-40*tags)/rows);
-function layPods(c,total,n,shape){
-  const[w,d]=shape||{2:[2,1],3:[3,1],4:[2,2],5:[3,2],6:[3,2]}[n],size=evenly(total,n),pods=size.length;let best=null;
-  for(let a=1;a<=pods;a++){const R=Math.ceil(pods/a);if(a*(w+1)-1>20||R*(d+1)-1>20)continue;const v=deskSize(a*w,R*d,R)-(a*R-pods)*1.5;if(!best||v>best.v)best={v,a,R}}
-  const a=best?best.a:Math.floor(21/(w+1)),R=best?best.R:Math.floor(21/(d+1));c.cols=a*(w+1)-1;c.rows=R*(d+1)-1;
-  return size.flatMap((k,p)=>Array.from({length:k},(_,q)=>{const ww=k===4&&w===3?2:w;return[Math.floor(p/a)*(d+1)+Math.floor(q/ww),(p%a)*(w+1)+q%ww]})).filter(([r])=>r<c.rows);
+/* the desks of one group, as [row, col] from its own corner */
+const blockWidth=k=>k<4?k:k===4?2:k<7?3:k<9?4:Math.ceil(Math.sqrt(k*1.4));
+function podShape(kind,k){
+  if(kind==="ugroups"&&k>4){ // across the back, then down both sides: open at the front
+    const w=k%2?(k<9?3:5):4,leg=(k-w)/2,p=[];for(let y=leg;y>0;y--)p.push([y,0]);for(let x=0;x<w;x++)p.push([0,x]);for(let y=1;y<=leg;y++)p.push([y,w-1]);return p;
+  }
+  const w=kind==="rows"?k:blockWidth(k);return Array.from({length:k},(_,q)=>[Math.floor(q/w),q%w]);
+}
+function layPods(c,total,p,kind="tables"){
+  p=Math.max(1,Math.min(p,total));const b=Math.floor(total/p),small=kind!=="rows"&&b===3&&total%p>0; // threes sit two and one when the other tables are fours
+  const pod=k=>small&&k===3?[[0,0],[0,1],[1,0]]:podShape(kind,k),box=(total%p?[b,b+1]:[b]).flatMap(pod),w=Math.max(...box.map(x=>x[1]))+1,d=Math.max(...box.map(x=>x[0]))+1;let best=null;
+  for(let a=1;a<=p;a++){const R=Math.ceil(p/a);if(a*(w+1)-1>20||R*(d+1)-1>20)continue;const v=deskSize(a*w,R*d,R)-(a*R-p)*1.5+(p===3&&a===3?99:0);if(!best||v>best.v)best={v,a,R}}
+  const a=best?best.a:Math.max(1,Math.floor(21/(w+1))),R=best?best.R:Math.max(1,Math.floor(21/(d+1)));c.cols=Math.min(20,a*(w+1)-1);c.rows=Math.min(20,R*(d+1)-1);
+  const size=middleHeavy(total,p,i=>Math.abs(Math.floor(i/a)-(R-1)/2)/R+Math.abs(i%a-(a-1)/2)/a+i/1e6);
+  return size.flatMap((k,i)=>pod(k).map(([y,x])=>[Math.floor(i/a)*(d+1)+y,(i%a)*(w+1)+x])).filter(([r,k])=>r<c.rows&&k<c.cols);
 }
 /* a loop with softened corners, starting and ending at the middle of the front */
 function loop(w,h,o=0){
@@ -1375,30 +1416,51 @@ function along(paths,sizes,closed){
   }
   return i<sizes.length?null:out;
 }
-function layCells(c,total,form,n){
-  c.names={};c.sets={};const own=myLayout(form);if(own)return customCells(c,total,own);
-  c.solo=form!=="tables"&&form!=="socratic"&&!n;
+function layCells(c,total,form,n,g=0){
+  c.names={};c.sets={};c.spare=[];
+  const p=g?Math.max(1,Math.min(g,total)):n?Math.max(1,Math.ceil(total/n)):0;
+  c.solo=!["tables","ugroups","socratic"].includes(form)&&!p;
   if(!total)return[];
-  if(form==="tables")return layPods(c,total,n||4);
-  if(form==="rows"){const cells=layPods(c,total,n||1,[n||1,1]);return cells.map(([r,k])=>[c.rows-1-r,k])}
-  let best=null;const inner=form==="socratic"?Math.max(1,Math.round(total*.4)):0,sizes=n?evenly(total,n):[total];
+  if(form==="tables"||form==="ugroups")return layPods(c,total,p||Math.ceil(total/4),form);
+  if(form==="rows"){const cells=layPods(c,total,p||total,"rows");return cells.map(([r,k])=>[c.rows-1-r,k])}
+  let best=null;const inner=form==="socratic"?Math.max(1,Math.round(total*.4)):0,sizes=p?middleHeavy(total,p):[total],inward=[...sizes].sort((x,y)=>x-y); // with two U shapes, the bigger groups go on the inside one
   const test=(w,h,cells,less=0)=>{if(!cells)return;const v=deskSize(w,h)-less;if(!best||v>best.v)best={v,w,h,cells}};
   for(let w=3;w<=20;w++)for(let h=3;h<=20;h++){
     if(form==="u"){
       const two=w>=7&&h>=4?[horseshoe(w,h),horseshoe(w,h,2)]:null;
-      if(n){test(w,h,along([horseshoe(w,h)],sizes));if(two)test(w,h,along(two,sizes),4)}
+      if(p){test(w,h,along([horseshoe(w,h)],sizes));if(two)test(w,h,along(two,inward),4)}
       else{test(w,h,along([horseshoe(w,h)],sizes));if(two){const a=Math.min(total,two[0].length);if(total>a&&total-a<=two[1].length)test(w,h,along(two,[a,total-a]),4)}}
     }else if(form==="circle"){if(w>=4&&h>=4)test(w,h,along([loop(w,h)],sizes,true))}
     else if(w>=7&&h>=7){const a=loop(w,h),b=loop(w-4,h-4,2);if(b.length>=inner&&a.length>=total-inner){const x=along([a],[total-inner]),y=along([b],[inner]);test(w,h,[...y,...x])}}
   }
-  if(!best)return layPods(c,total,4);
+  if(!best)return layPods(c,total,p||Math.ceil(total/4));
   c.rows=best.h;c.cols=best.w;
   if(form==="socratic")best.cells.forEach(([r,k],i)=>c.names[r+","+k]=i<inner?"Inner circle":"Outer circle");
   return best.cells;
 }
-function autoSeat(n,order,form="tables"){const c=cls();change("Placed everyone: "+(form==="tables"?"groups of "+n:(myLayout(form)||{}).name||FORMS.find(f=>f[0]===form)[1].toLowerCase()),()=>seatAll(c,n,order,form))}
-function seatAll(c,n,order,form="tables"){
-  const l=order==="rnd"?shuffle(roster(c)):roster(c).sort(sorters[order]),cells=layCells(c,l.length,form,n),had=Object.keys(c.roles||{}).length>0;
+/* More desks than students: keep the empty ones on the chart (c.spare). They come
+   out of the biggest groups first, then the groups farthest from the middle. */
+function fitDesks(c,cells,total){
+  c.spare=[];if(cells.length<=total)return cells;
+  let keys=cells.map(String);const G=groups(fake(keys,c)).many,mr=sum(G,g=>g.r)/G.length,mc=sum(G,g=>g.c)/G.length;
+  const T=G.map(g=>({far:Math.abs(g.r-mr)+Math.abs(g.c-mc),keys:g.list.map(s=>s.id)}));
+  T.forEach((t,i)=>t.keys.forEach(k=>c.sets[k]??="table "+(i+1))); // so an empty desk never cuts a group in two
+  while(keys.length>total){
+    const t=[...T].sort((a,b)=>b.keys.length-a.keys.length||b.far-a.far)[0],loose=keys.filter(k=>!T.some(x=>x.keys.includes(k)));
+    const out=t&&t.keys.length>1?t.keys.sort((a,b)=>a.split(",")[0]-b.split(",")[0]).shift():loose.length?loose.pop():t.keys.shift();
+    keys=keys.filter(k=>k!==out);c.spare.push(out);
+  }
+  return keys.map(k=>k.split(",").map(Number));
+}
+/* o: n desks per group, or g groups; desks = how many desks are in the room (0 = one each) */
+function roomCells(c,students,form,o){
+  const own=myLayout(form);if(own)return customCells(c,students,own);
+  return fitDesks(c,layCells(c,o.desks||students,form,o.n,o.g),students);
+}
+const sizing=o=>({n:o.size==="count"?0:+o.size,g:o.size==="count"?o.groups||8:0,desks:o.desks||0});
+function autoSeat(n,order,form="tables",o={n}){const c=cls();change("Placed everyone: "+((myLayout(form)||{}).name||FORMS.find(f=>f[0]===form)[1].toLowerCase()),()=>seatAll(c,n,order,form,o))}
+function seatAll(c,n,order,form="tables",o={n}){
+  const l=order==="rnd"?shuffle(roster(c)):roster(c).sort(sorters[order]),cells=roomCells(c,l.length,form,o),had=Object.keys(c.roles||{}).length>0;
   c.roles={};c.students.forEach(s=>s.r=s.c=null);l.forEach((s,i)=>{if(cells[i])[s.r,s.c]=cells[i]});if(had)deal(c,groups(c).many);
 }
 
@@ -1468,9 +1530,11 @@ function testDlg(){
     h("label",{class:"row"},"How many (1 to 60)",n),h("label",{class:"opt"},seat,"Seat the whole period in groups of 4"),h("label",{class:"opt"},notes,"Add made-up seating notes, to try the shuffle rules"),
     h("div",{class:"row"},h("button",{class:"btn main",onclick:()=>{const v=Math.max(1,Math.min(60,Math.round(+n.value)||0));closeDlg();addTest(v,seat.checked,notes.checked)}},"Add students"),h("button",{class:"btn",onclick:closeDlg},"Cancel")));
 }
+/* the lowest numbers not in use yet in this period, starting at 1 */
+function freeNumbers(used,n){const o=[];for(let i=1;o.length<n;i++)if(!used.has(String(i)))o.push(String(i));return o}
 function addTest(n,seat,notes){
   const c=cls(),l=roster(c),f0=new Set(l.map(s=>s.first)),used=new Set(l.map(s=>s.num));
-  const f=[...shuffle(FIRST.filter(x=>!f0.has(x))),...shuffle(FIRST),...shuffle(FIRST)],la=shuffle(LAST),no=shuffle(Array.from({length:900},(_,i)=>String(i+100)).filter(x=>!used.has(x)));
+  const f=[...shuffle(FIRST.filter(x=>!f0.has(x))),...shuffle(FIRST),...shuffle(FIRST)],la=shuffle(LAST),no=shuffle(freeNumbers(used,n));
   change("Added "+plural(n,"test student"),()=>{for(let i=0;i<n;i++)c.students.push({...student(f[i],la[i%la.length],no[i]),test:true});
     if(notes){const x=c.students.slice(-n);x.forEach(s=>{const v=rnd(8);s.traits=[v<2?"high":v<4?"low":"",rnd(5)?"":"talk",rnd(7)?"":"acc"].filter(t=>t&&D.traits.some(q=>q.id===t))});
       const y=shuffle(x);for(let i=0;i+1<Math.floor(n/5);i+=2)y[i].apart=[y[i+1].id]}
@@ -1485,12 +1549,12 @@ function quiet(label,fn){const b=meta();fn();const a=meta();if(a===b)return;push
   const d=dupNums(roster());say(label+(d.length?". Used twice: "+d.join(", "):""))}
 function randomNumbers(onlyBlank){
   const l=roster(),t=l.filter(s=>!onlyBlank||!s.num),used=new Set(l.filter(s=>!t.includes(s)).map(s=>s.num));
-  const p=shuffle(Array.from({length:900},(_,i)=>String(i+100)).filter(n=>!used.has(n)));t.forEach((s,i)=>s.num=p[i]);
+  const p=shuffle(freeNumbers(used,t.length));t.forEach((s,i)=>s.num=p[i]);
 }
 function numberDlg(after){
   const go=b=>()=>{closeDlg();change("Assigned random numbers",()=>randomNumbers(b));if(typeof after==="function")after()};
   const blank=roster().filter(s=>!s.num).length;
-  openDlg("Random numbers",h("p",{},"Each student gets a random 3-digit number. You can change any of them later without losing points."),
+  openDlg("Random numbers",h("p",{},"Numbers start at 1 in each period and are given out in random order. You can change any of them later without losing points."),
     h("div",{class:"row"},blank?h("button",{class:"btn main",onclick:go(true)},"Fill in the "+blank+" missing"):null,h("button",{class:"btn",onclick:go(false)},"Replace all numbers"),h("button",{class:"btn",onclick:closeDlg},"Cancel")));
 }
 function needNumbers(fn){
@@ -1578,13 +1642,13 @@ function exportDlg(hide){
     h("div",{class:"row"},h("button",{class:"btn main",onclick:()=>{
       const ks=boxes.filter(x=>x[1].checked).map(x=>x[0]);if(!ks.length)return;const m=totals(p),l=roster().sort(hide?sorters.num:sorters.last);
       const n=v=>/^\d{1,9}$/.test(v)&&String(+v)===v?+v:v;
-      deliver(`${safe(cls().name)}-${hide?"numbers":"names"}-${day()}.csv`,csv([[...(hide?["Number"]:["Number","First","Last"]),...ks.map(k=>k.name)],...l.map(s=>[n(s.num),...(hide?[]:[s.first,s.last]),...ks.map(k=>tot(m,s.id,k.id))])]),"text/csv",hide?"This file has no names.":"This file has student names. Keep it off shared drives.");
+      deliver(`${safe(cls().name)}-${hide?"numbers":"names"}-${day()}.csv`,csv([["Period",...(hide?["Number"]:["Number","First","Last"]),...ks.map(k=>k.name)],...l.map(s=>[cls().name,n(s.num),...(hide?[]:[s.first,s.last]),...ks.map(k=>tot(m,s.id,k.id))])]),"text/csv",hide?"This file has no names.":"This file has student names. Keep it off shared drives.");
     }},"Make file"),h("button",{class:"btn",onclick:closeDlg},"Cancel")));
 }
 function exportLog(){
   const c=cls(),num={},un={};roster().forEach(s=>num[s.id]=s.num);c.units.forEach(u=>un[u.id]=u.name);
   const ev=events().filter(e=>num[e.s]).sort((a,b)=>a.t-b.t);
-  deliver(`${safe(c.name)}-analysis-${day()}.csv`,csv([["Number","Date","Unit","Group","Category","Type","Points"],...ev.map(e=>[num[e.s],day(e.t),un[e.u]||"",e.g||"",D.cats.find(k=>k.id===e.c)?.name||"",e.y?e.n:"Adjustment",e.p])]),"text/csv","This file has no names. Reasons you typed for hand adjustments are left out.");
+  deliver(`${safe(c.name)}-analysis-${day()}.csv`,csv([["Period","Number","Date","Unit","Group","Category","Type","Points"],...ev.map(e=>[c.name,num[e.s],day(e.t),un[e.u]||"",e.g||"",D.cats.find(k=>k.id===e.c)?.name||"",e.y?e.n:"Adjustment",e.p])]),"text/csv","This file has no names. Reasons you typed for hand adjustments are left out.");
 }
 
 /* ---------- loading a student list ---------- */
@@ -1650,7 +1714,7 @@ function numberChoice(){openDlg("Student numbers",h("p",{},"Some students have n
 document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="z"&&!/INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();e.shiftKey?redo():undo()}});
 (async()=>{
   try{db=await openDB();const[d,u,ev]=[await getAll("kv","data"),await getAll("kv","ui"),await getAll("events")];
-    if(d)D={...D,v:1,...JSON.parse(d)};if(u)U={...U,...JSON.parse(u)};const redo1=[...migrate(D,ev),...fixTypos(D,ev)];refit(D);if(u&&!JSON.parse(u).named){if(U.nameStyle==="first")U.nameStyle="initial";U.named=1}U.mix={...MIX,...U.mix};E=new Map(ev.map(e=>[e.id,e]));settle();if(d&&redo1.length)put(redo1,[]);if(d)saveD();navigator.storage?.persist?.().catch(()=>{})}
+    if(d)D={...D,v:1,...JSON.parse(d)};if(u)U={...U,...JSON.parse(u)};const redo1=[...migrate(D,ev),...fixTypos(D,ev)];refit(D);if(u&&!JSON.parse(u).named){if(U.nameStyle==="first")U.nameStyle="initial";U.named=1}U.mix={...MIX,...U.mix};U.showNotes=false;E=new Map(ev.map(e=>[e.id,e]));settle();if(d&&redo1.length)put(redo1,[]);if(d)saveD();navigator.storage?.persist?.().catch(()=>{})}
   catch(e){db=null;saving=false}
   await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,400))]).catch(()=>{});
   render();
